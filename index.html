@@ -718,7 +718,7 @@ async function afterLogin(){
   busy(false); renderPapers(); show('papers');
   loadLiveHist();
   setTimeout(loadMathJax, 1500);
-  if(location.hash==='#results'){ history.replaceState(null,'',location.pathname); go({level:'results'}); }
+  if(location.hash==='#results'){ history.replaceState(history.state,'',location.pathname); go({level:'results'}); }
 }
 
 /* =====================================================================
@@ -919,7 +919,7 @@ document.querySelector('#papers').addEventListener('click', e=>{
 
 /* ---------- live quizzes played on live.html (stored in Supabase) ---------- */
 let LIVE_HIST = null;
-window.addEventListener('hashchange', ()=>{ if(location.hash==='#results' && USER){ history.replaceState(null,'',location.pathname); go({level:'results'}); } });
+window.addEventListener('hashchange', ()=>{ if(location.hash==='#results' && USER){ history.replaceState(history.state,'',location.pathname); go({level:'results'}); } });
 async function loadLiveHist(){
   if(!SB) return;
   try{
@@ -1973,7 +1973,7 @@ window.addEventListener('hashchange',()=>{ if(/access_token=|error_description=/
   busy(true,'Loading…');
   let session=null;
   try{ session=(await SB.auth.getSession()).data.session; }catch(e){}
-  if(hash && (hp.get('access_token') || hp.get('error'))) history.replaceState(null,'',SITE_URL);
+  if(hash && (hp.get('access_token') || hp.get('error'))) history.replaceState(history.state,'',SITE_URL);
   if(hp.get('error')){
     busy(false);
     const d=hp.get('error_description')||'';
@@ -1997,5 +1997,6 @@ window.addEventListener('hashchange',()=>{ if(/access_token=|error_description=/
 </script>
 <script src="assets/pyq.js?v=26111904"></script>
 <script src="assets/group.js?v=26111904"></script>
+<script src="assets/nav.js?v=26120401"></script>
 </body>
 </html>

@@ -62,6 +62,23 @@ function pyqFolderCard(f){
   return folderCard(f.icon || '🎯', f.title, f.desc || '', n, idxs.reduce((a, i) => a + pyqSolvedOf(i), 0), { level: 'pyq' }, n ? '' : 'Open', 'question')
     .replace(/ empty-f/, '').replace(/(\d+) questions? · (\d+) done/, '$1 PYQs · $2 solved').replace(/(\d+) questions?</, '$1 PYQs<');
 }
+/* the highlighted PYQ card at the top of every student's home screen */
+function pyqHeroCard(f){
+  if(!PYQ_EXAMS.every(x => x.id in PYQ_IDX)){ Promise.all(PYQ_EXAMS.map(x => pyqIndex(x.id))).then(() => { if(VIEW.level === 'home' && $('papers').classList.contains('active')) renderPapers(); }); }
+  const fmtN = n => Number(n || 0).toLocaleString('en-IN');
+  const yrs = [].concat(...PYQ_EXAMS.map(x => (PYQ_IDX[x.id] || {}).years || []));
+  const total = PYQ_EXAMS.reduce((a, x) => a + ((PYQ_IDX[x.id] || {}).total || 0), 0);
+  const solved = PYQ_EXAMS.reduce((a, x) => a + (PYQ_IDX[x.id] ? pyqSolvedOf(PYQ_IDX[x.id]) : 0), 0);
+  const stat = (lab, val) => `<span class="ph-stat"><b>${val}</b><small>${lab}</small></span>`;
+  return `<button type="button" class="card pyq-hero" data-go='${esc(JSON.stringify({ level: 'pyq' }))}'>
+    <span class="pyh-top"><span class="f-ico">${FOLDER_SVG}</span>
+      <span class="pyh-txt"><span class="pyh-tag">★ Most useful for JEE</span><b>${esc(f.title || 'IIT JEE PYQs Practice')}</b>
+      <span class="pyh-desc">All previous year questions of JEE Main &amp; JEE Advanced — practise by chapter, sub-topic and year, with full solutions and a Most Repeated list.</span></span>
+      <span class="pyh-go">Practise PYQs →</span></span>
+    <span class="pyh-stats">${PYQ_EXAMS.map(x => stat(x.title + ' Qs', PYQ_IDX[x.id] ? fmtN(PYQ_IDX[x.id].total) : '…')).join('')}
+      ${total ? stat('Total questions', fmtN(total)) : ''}${yrs.length ? stat('Years', Math.min(...yrs) + '–' + Math.max(...yrs)) : ''}${solved ? stat('Solved by you', fmtN(solved)) : ''}</span>
+  </button>`;
+}
 async function renderPyqFolders(){
   const grid = $('paperGrid'); grid.classList.add('folder-grid');
   const fTitle = (FOLDERS.find(x => x.pyq) || {}).title || 'IIT JEE PYQs Practice';

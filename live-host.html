@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Live Quiz — Host</title>
 <link rel="stylesheet" href="assets/live.css">
-<script src="config.js?v=26112303"></script>
+<script src="config.js?v=26120402"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script src="assets/qrcode.js"></script>
@@ -62,7 +62,7 @@ window.MathJax = {
 <div class="net" id="net">Reconnecting…</div>
 
 <div class="topbar" id="topbar">
-  <div><div class="brand">Live Quiz · Host</div><div class="t" id="tbTitle">Satyansh's Test Papers</div></div>
+  <div><div class="brand">Live Quiz · Host</div><div class="t" id="tbTitle">Satyansh Sir's Test Papers</div></div>
   <div class="tools">
     <span class="pill" id="tbCode" style="display:none"></span>
     <span class="pill" id="tbPlayers" style="display:none"></span>
@@ -215,7 +215,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.t
 function msg(el, text, kind){ $(el).innerHTML = text ? `<div class="msg ${kind||'bad'}">${esc(text)}</div>` : ''; }
 function save(){ LS.set('live_host', H); }
 function topbar(){
-  $('tbTitle').textContent = H ? H.title : "Satyansh's Test Papers";
+  $('tbTitle').textContent = H ? H.title : "Satyansh Sir's Test Papers";
   $('tbCode').style.display = H ? '' : 'none'; if(H) $('tbCode').innerHTML = 'Code <b style="color:var(--yel)">'+H.code+'</b>';
   $('tbPlayers').style.display = H ? '' : 'none'; $('tbPlayers').textContent = '👥 '+STATS.players;
   const fl = H ? (STATS.flagged||0) : 0;   // count only — names never appear on the shared screen

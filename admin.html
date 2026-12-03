@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin — Satyansh's Test Papers</title>
-<link rel="stylesheet" href="assets/app.css?v=26111902">
-<link rel="stylesheet" href="assets/dark.css?v=26111902">
-<meta name="theme-color" content="#1f4e8c">
+<title>Admin — Satyansh Sir's Test Papers</title>
+<link rel="stylesheet" href="assets/app.css?v=26120402">
+<link rel="stylesheet" href="assets/dark.css?v=26120402">
+<meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111804"></script>
-<script src="config.js?v=26112303"></script>
+<script src="config.js?v=26120402"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script>
@@ -43,6 +43,27 @@ window.MathJax = {
 .drop{display:block;border:2px dashed #b9c6da;border-radius:12px;padding:22px;text-align:center;background:#fafbfd;cursor:pointer;color:var(--muted)}
 .catsel{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:13px;background:#fff}
 .drop.over{border-color:var(--brand);background:var(--brand-lt)}
+.fx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:4px 0 16px}
+.fx-head h2{margin:0}
+.fx-btns{display:flex;gap:8px;flex-wrap:wrap}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:18px}
+.fx-f{display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.fx-f:hover{border-color:var(--fold);box-shadow:0 4px 14px rgba(20,48,107,.10)}
+.fx-f .fsvg{width:44px;height:34px;flex:none}
+.fx-f b{display:block;font-size:15px}.fx-f small{color:var(--muted);font-size:12.5px}
+.fx-f.new{border-style:dashed}
+.fx-sub{font-size:13px;font-weight:700;letter-spacing:.6px;color:var(--muted);margin:6px 0 10px;text-transform:uppercase}
+.up-panel{border:2px solid var(--fold);border-radius:12px;padding:14px 16px;margin:0 0 18px;background:var(--pyqbg)}
+.up-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.uq{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.uq th{background:var(--brand-lt);color:var(--brand-dk);text-align:left;padding:7px 8px;font-size:12.5px}
+.uq td{border-top:1px solid var(--line);padding:7px 8px;vertical-align:middle}
+.uq input[type=text],.uq input[type=number]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink)}
+.uq input[type=number]{width:74px}
+.uq .wn{color:#99620a;font-size:12.5px;font-weight:600}.uq .okk{color:#1d7a45;font-size:12.5px;font-weight:600}
+.uq .st-err{color:var(--danger);font-weight:600;font-size:12.5px}
+.uq-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.mv{padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);max-width:170px}
 </style>
 </head>
 <body>
@@ -73,7 +94,7 @@ window.MathJax = {
 <section id="aDash" class="screen">
   <header class="topbar appbar">
     <div class="topbar-in">
-      <div class="tb-left"><div class="t1">Admin Panel</div><div class="t2 js-brand"></div></div>
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div><div class="t1">Admin Panel</div><div class="t2 js-brand"></div></div></div>
       <div class="user-box">
         <a class="btn small onbrand" id="sheetLink" href="#" target="_blank" rel="noopener" style="text-decoration:none">📊 Open Google Sheet</a>
         <a class="btn small onbrand" href="./" target="_blank" rel="noopener" style="text-decoration:none">Student Site ↗</a>
@@ -83,17 +104,27 @@ window.MathJax = {
   </header>
   <div class="wrap">
     <div class="tabs">
-      <button class="tab on" data-tab="pPapers" type="button">📚 Papers</button>
-      <button class="tab" data-tab="pAdd" type="button" id="tabAdd">➕ Add Paper</button>
+      <button class="tab on" data-tab="pPapers" type="button">📁 Folders &amp; Papers</button>
+      <button class="tab" data-tab="pAdd" type="button" id="tabAdd" hidden>✏️ Paper</button>
       <button class="tab" data-tab="pResults" type="button">📈 Results</button>
     </div>
 
-    <!-- Papers -->
+    <!-- Folders & papers -->
     <div class="pane on" id="pPapers">
       <div class="card sec">
-        <h2>Test Papers</h2>
-        <p class="hint">Hidden papers are not shown to students. Use ▲ ▼ to change the order students see.</p>
-        <div class="tbl-wrap" id="paperTable"><p class="hint">Loading…</p></div>
+        <nav class="crumbs" id="aCrumbs"></nav>
+        <div class="fx-head">
+          <div><h2 id="fxTitle">Folders</h2><p class="hint" id="fxHint" style="margin:2px 0 0"></p></div>
+          <div class="fx-btns" id="fxBtns"></div>
+        </div>
+        <!-- upload into the open folder (one or many .json files) -->
+        <div class="up-panel" id="upPanel" hidden>
+          <div class="up-top"><b id="upTitle">Upload into this folder</b><button type="button" class="btn xs light" id="upClose">✕ Close</button></div>
+          <label class="drop" id="upDrop"><input type="file" id="upFiles" accept=".json,application/json" multiple hidden>
+            <b>Click to choose .json files</b> or drag them here — you can choose many at once</label>
+          <div id="upQueue"></div>
+        </div>
+        <div id="fxBody"><p class="hint">Loading…</p></div>
       </div>
     </div>
 
@@ -101,6 +132,7 @@ window.MathJax = {
     <div class="pane" id="pAdd">
       <div class="card sec">
         <h2 id="formTitle">Add a New Paper</h2>
+        <p class="hint" id="formWhere" style="margin:0 0 6px;font-weight:600"></p>
         <p class="hint">Upload the paper's <b>.json</b> question file (made by Claude or by mocktest_builder.py), check the details, then Save. It goes live for students immediately.</p>
         <div id="dropWrap">
           <label class="drop" id="drop"><input type="file" id="fileIn" accept=".json,application/json" hidden>
@@ -155,7 +187,7 @@ window.MathJax = {
 <div class="toast" id="toast"></div>
 
 <script>
-const CFG=window.APP_CONFIG||{}, API=(CFG.API_URL||'').trim(), BRAND=CFG.HEADING||"Satyansh's Test Papers";
+const CFG=window.APP_CONFIG||{}, API=(CFG.API_URL||'').trim(), BRAND=CFG.HEADING||"Satyansh Sir's Test Papers";
 const $=id=>document.getElementById(id), LET='ABCDEFGH';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo(0,0);}
@@ -171,9 +203,7 @@ else if(!API) $('aCfg').style.display='block';
 
 let PASS='', PAPERS=[], RESULTS=[], RLIST=[], DRAFT=null, EDIT_ID=null;
 const FOLDERS=(CFG.FOLDERS&&CFG.FOLDERS.length)?CFG.FOLDERS:[{id:'topic',title:'Topic-wise Papers'},{id:'full',title:'Full Syllabus Papers'},{id:'main3h',title:'JEE Main 3-Hour Papers',allSubjects:true},{id:'sheet',title:'Practice Sheets',practice:true}];
-const catOpts=sel=>FOLDERS.map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${esc(f.title)}</option>`).join('');
-const OFF_SUBJ=((CFG.SUBJECTS)||[]).filter(s=>!s.show).map(s=>s.name);
-const subjOff=p=>((FOLDERS.find(f=>f.id===(p.category||'topic'))||{}).allSubjects ? undefined : OFF_SUBJ.find(n=>String(p.subject||'').toLowerCase().includes(n.toLowerCase())));
+const catOpts=sel=>FOLDERS.filter(f=>!f.pyq).map(f=>`<option value="${esc(f.id)}"${f.id===sel?' selected':''}>${esc(f.title)}</option>`).join('');
 const guessCat=(st)=>FOLDERS.some(f=>f.id===st.category)?st.category:(Number(st.durationMin)>=180?'main3h':'topic');
 $('fCat').innerHTML=catOpts('topic');
 async function admin(op, extra={}){
@@ -207,50 +237,213 @@ $('aLogout').addEventListener('click',async()=>{SS.del('stp_admin');PASS='';$('a
   const p=SS.get('stp_admin'); if(API&&p){PASS=p;doLogin();}})();
 
 /* ---------- tabs ---------- */
-function tab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
-  if(id==='pResults') loadResults(); if(id==='pPapers') loadPapers(); }
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ if(t.dataset.tab==='pAdd' && !EDIT_ID) resetForm(); tab(t.dataset.tab); }));
+function tab(id){$('tabAdd').hidden=id!=='pAdd';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===id));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));
+  if(id==='pResults') loadResults(); if(id==='pPapers' && !PAPERS.length) loadPapers(); }
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ if(t.dataset.tab!=='pAdd'){ resetForm(); tab(t.dataset.tab); } }));
 
-/* ---------- papers ---------- */
-async function loadPapers(){
-  try{ PAPERS=(await admin('papers')).papers||[]; }catch(e){ $('paperTable').innerHTML=`<div class="msg-box err">${esc(e.message)}</div>`; return; }
-  if(!PAPERS.length){ $('paperTable').innerHTML='<div class="empty">No papers yet. Use <b>➕ Add Paper</b> to upload your first paper.</div>'; }
-  else $('paperTable').innerHTML=`<table class="tbl"><thead><tr><th>#</th><th class="l">Paper</th><th>Folder</th><th>Questions</th><th>Duration</th><th>Marks</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody>${
-    PAPERS.map((p,k)=>`<tr><td>${k+1}</td><td class="l"><b>${esc(p.name)}</b><br><span style="font-size:12px;color:var(--muted)">${esc([p.exam,p.subject].filter(Boolean).join(' · '))} · ID ${esc(p.id)} · updated ${esc(p.updated)}</span></td>
-      <td><select class="catsel" data-cat="${esc(p.id)}">${catOpts(p.category||'topic')}</select></td>
-      <td>${p.questions}</td><td>${p.durationMin} min</td><td>${p.maxMarks}</td>
-      <td><span class="st ${p.active&&!subjOff(p)?'st-on':'st-off'}">${!p.active?'Hidden':(subjOff(p)?'Hidden ('+esc(subjOff(p))+' is off)':'Visible')}</span></td>
-      <td><div class="actions"><button class="btn xs light" data-up="${k}" ${k===0?'disabled':''}>▲</button><button class="btn xs light" data-down="${k}" ${k===PAPERS.length-1?'disabled':''}>▼</button></div></td>
-      <td><div class="actions"><button class="btn xs light" data-toggle="${esc(p.id)}">${p.active?'Hide':'Show'}</button>
-        <button class="btn xs ghost" data-edit="${esc(p.id)}">Edit</button><button class="btn xs red" data-del="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table>`;
-  $('rPaper').innerHTML='<option value="">All papers</option>'+PAPERS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+/* ---------- folders & papers ---------- */
+// AV = the folder that is open: {cat:null} = all folders, {cat:'topic'} = a main folder, {cat:'topic', group:'Complex Numbers'} = a sub-folder
+let AV = {cat:null, group:null};
+const MAIN = FOLDERS.filter(f=>!f.pyq);
+const isSheetCat = c => !!(FOLDERS.find(f=>f.id===c)||{}).practice;
+function splitName(n){ const i=String(n||'').indexOf(' | '); return i<0 ? {g:'', t:String(n||'')} : {g:n.slice(0,i).trim(), t:n.slice(i+3).trim()}; }
+const natCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+const FSVG='<svg class="fsvg" viewBox="0 0 100 78" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h24l9 9h47a6 6 0 0 1 6 6v4H4z" class="ft"/><rect x="10" y="14" width="80" height="20" rx="2" class="fp"/><path d="M4 22h92v50a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" class="fb"/></svg>';
+/* sub-folders made here before any paper is in them (kept on this computer until a paper goes in) */
+const NEWF_KEY='stp_admin_newf';
+const newF=()=>{ try{ return JSON.parse(localStorage.getItem(NEWF_KEY))||{}; }catch(e){ return {}; } };
+const saveNewF=o=>{ try{ localStorage.setItem(NEWF_KEY, JSON.stringify(o)); }catch(e){} };
+const inCat = c => PAPERS.filter(p=>(p.category||'topic')===c);
+function groupsOf(c){
+  const g=new Set(inCat(c).map(p=>splitName(p.name).g).filter(Boolean));
+  const nf=newF(); (nf[c]||[]).forEach(x=>g.add(x));
+  return [...g].sort(natCmp);
 }
-$('paperTable').addEventListener('change',async e=>{
-  const s=e.target.closest('[data-cat]'); if(!s) return;
-  busy(true,'Moving paper…');
-  try{ await admin('setCategory',{id:s.dataset.cat,category:s.value}); toast('Paper moved to "'+(FOLDERS.find(f=>f.id===s.value)||{}).title+'"'); await loadPapers(); }
-  catch(err){ toast('Error: '+err.message,5000); }
-  busy(false);
-});
-$('paperTable').addEventListener('click',async e=>{
-  const b=e.target.closest('button'); if(!b) return;
+const papersAt = (c,g) => inCat(c).filter(p=>splitName(p.name).g===(g||''));
+const folderLabel = (c,g) => ((FOLDERS.find(f=>f.id===c)||{}).title||c) + (g ? ' › '+g : '');
+
+async function loadPapers(){
+  try{ PAPERS=(await admin('papers')).papers||[]; }catch(e){ $('fxBody').innerHTML=`<div class="msg-box err">${esc(e.message)}</div>`; return; }
+  // forget "new" sub-folders that now have papers
+  const nf=newF(); let ch=false;
+  for(const c in nf){ const keep=nf[c].filter(g=>!papersAt(c,g).length); if(keep.length!==nf[c].length){ nf[c]=keep; ch=true; } }
+  if(ch) saveNewF(nf);
+  $('rPaper').innerHTML='<option value="">All papers</option>'+PAPERS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  renderFx();
+}
+function openAt(cat, group){ AV={cat:cat||null, group:group||null}; closeUpload(); renderFx(); window.scrollTo(0,0); }
+function renderFx(){
+  const c=AV.cat, g=AV.group, f=FOLDERS.find(x=>x.id===c);
+  const crumb=[`<button type="button" class="linkbtn" data-at="">All Folders</button>`];
+  if(c) crumb.push(g?`<button type="button" class="linkbtn" data-at="${esc(c)}">${esc(f?f.title:c)}</button>`:`<b>${esc(f?f.title:c)}</b>`);
+  if(g) crumb.push(`<b>${esc(g)}</b>`);
+  $('aCrumbs').innerHTML = c ? crumb.join('<span>›</span>') : '';
+  const sheet=isSheetCat(c), unit=sheet?'sheet':'paper';
+  if(!c){
+    $('fxTitle').textContent='Folders'; $('fxHint').textContent='Open a folder to see its papers, make a sub-folder, or upload papers into it.';
+    $('fxBtns').innerHTML='';
+    $('fxBody').innerHTML='<div class="fx-grid">'+MAIN.map(m=>{ const n=inCat(m.id).length, ng=groupsOf(m.id).length;
+      return `<button type="button" class="fx-f" data-at="${esc(m.id)}">${FSVG}<span><b>${esc(m.title)}</b><small>${n} ${m.practice?'item':'paper'}${n===1?'':'s'}${ng?` · ${ng} sub-folder${ng>1?'s':''}`:''}</small></span></button>`; }).join('')+'</div>'
+      +'<p class="hint">The IIT JEE PYQs folder is the fixed question bank (pyq/ in the repository), so it is not managed here.</p>';
+    return;
+  }
+  $('fxTitle').textContent = g || f.title;
+  $('fxHint').textContent = g ? `Sub-folder of ${f.title}. Uploads here go into this sub-folder.`
+    : (c==='topic' ? 'Papers kept directly here (not in a sub-folder) appear to students inside "Topic-wise Tests Level Up".'
+       : (sheet ? 'Practice sheets (tap an option, check instantly). Tick "Timed test" while uploading to keep a normal timed test here instead.' : 'Uploads here go straight into this folder.'));
+  $('fxBtns').innerHTML = (g?'':`<button type="button" class="btn small light" id="newFolderBtn">＋ New sub-folder</button>`)
+    + `<button type="button" class="btn small" id="upOpenBtn">⬆ Upload ${sheet?'sheets':'papers'} here</button>`;
+  let h='';
+  if(!g){
+    const gs=groupsOf(c);
+    if(gs.length) h+=`<div class="fx-sub">Sub-folders</div><div class="fx-grid">`+gs.map(x=>{ const n=papersAt(c,x).length;
+      return `<button type="button" class="fx-f${n?'':' new'}" data-at="${esc(c)}" data-g="${esc(x)}">${FSVG}<span><b>${esc(x)}</b><small>${n?`${n} ${unit}${n>1?'s':''}`:'Empty — open it and upload'}</small></span></button>`; }).join('')+'</div>';
+  }
+  const list=papersAt(c,g).slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  h+=`<div class="fx-sub">${g?'In this sub-folder':(c==='topic'?'Papers kept directly here (Level Up)':'Papers kept directly here')}</div>`;
+  h+= list.length ? paperTable(list) : `<div class="empty" style="padding:22px">No ${unit}s here yet. Use <b>⬆ Upload ${sheet?'sheets':'papers'} here</b>.</div>`;
+  $('fxBody').innerHTML=h;
+}
+function moveOpts(p){
+  const cur=(p.category||'topic')+'|'+splitName(p.name).g;
+  let o=`<option value="">Move to…</option>`;
+  MAIN.forEach(m=>{ o+=`<option value="${esc(m.id)}|"${cur===m.id+'|'?' disabled':''}>${esc(m.title)}</option>`;
+    groupsOf(m.id).forEach(g=>{ o+=`<option value="${esc(m.id)}|${esc(g)}"${cur===m.id+'|'+g?' disabled':''}>&nbsp;&nbsp;↳ ${esc(g)}</option>`; }); });
+  return `<select class="mv" data-move="${esc(p.id)}">${o}</select>`;
+}
+function paperTable(list){
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th class="l">Name</th><th>Subject</th><th>Qs</th><th>Time</th><th>Marks</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody>${
+    list.map((p,k)=>`<tr><td>${k+1}</td><td class="l"><b>${esc(splitName(p.name).t)}</b><br><span style="font-size:12px;color:var(--muted)">${esc(p.exam||'')} · ID ${esc(p.id)} · updated ${esc(p.updated||'')}</span></td>
+      <td style="font-size:13px">${esc(p.subject||'—')}</td><td>${p.questions}</td><td>${p.durationMin} min</td><td>${p.maxMarks}</td>
+      <td><span class="st ${p.active?'st-on':'st-off'}">${p.active?'Visible':'Hidden'}</span></td>
+      <td><div class="actions"><button class="btn xs light" data-up="${esc(p.id)}" ${k===0?'disabled':''}>▲</button><button class="btn xs light" data-down="${esc(p.id)}" ${k===list.length-1?'disabled':''}>▼</button></div></td>
+      <td><div class="actions"><button class="btn xs light" data-toggle="${esc(p.id)}">${p.active?'Hide':'Show'}</button>
+        <button class="btn xs ghost" data-edit="${esc(p.id)}">Edit</button>${moveOpts(p)}<button class="btn xs red" data-del="${esc(p.id)}">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`;
+}
+/* move a paper to another folder / sub-folder (the sub-folder is part of its name: "Sub-folder | Title") */
+async function movePaper(id, to){
+  const [cat, g] = [to.slice(0,to.indexOf('|')), to.slice(to.indexOf('|')+1)];
+  const p=PAPERS.find(x=>x.id===id); if(!p) return;
+  const t=splitName(p.name).t, newName=g?g+' | '+t:t;
+  busy(true,'Moving…');
   try{
-    if(b.dataset.toggle){ const p=PAPERS.find(x=>x.id===b.dataset.toggle); busy(true); await admin('setActive',{id:p.id,active:!p.active}); toast(p.active?'Paper hidden from students':'Paper is now visible'); }
-    else if(b.dataset.up||b.dataset.down){ const k=+(b.dataset.up||b.dataset.down), j=b.dataset.up?k-1:k+1;
-      const arr=PAPERS.slice(); [arr[k],arr[j]]=[arr[j],arr[k]]; busy(true,'Saving order…');
+    if(newName!==p.name){ const r=await admin('getPaper',{id}); const d=r.paper; d.settings=Object.assign({},d.settings||{},{paperName:newName,category:cat});
+      await admin('savePaper',{paper:{settings:d.settings,sections:d.sections,instructions:d.instructions||[],questions:d.questions},id}); }
+    else await admin('setCategory',{id,category:cat});
+    toast('Moved to '+folderLabel(cat,g)); await loadPapers();
+  }catch(err){ toast('Error: '+err.message,5000); }
+  busy(false);
+}
+$('pPapers').addEventListener('change',e=>{ const s=e.target.closest('[data-move]'); if(s && s.value) movePaper(s.dataset.move, s.value); });
+$('pPapers').addEventListener('click',async e=>{
+  const at=e.target.closest('[data-at]'); if(at){ openAt(at.dataset.at, at.dataset.g); return; }
+  if(e.target.closest('#newFolderBtn')){
+    const n=(prompt('Name of the new sub-folder inside "'+folderLabel(AV.cat)+'":\n(e.g. Complex Numbers)')||'').replace(/\|/g,'-').trim();
+    if(!n) return;
+    if(groupsOf(AV.cat).some(g=>g.toLowerCase()===n.toLowerCase())){ toast('A sub-folder with this name is already there.'); return; }
+    const nf=newF(); (nf[AV.cat]=nf[AV.cat]||[]).push(n); saveNewF(nf);
+    toast('Sub-folder made. Upload papers into it — students see it once it has a paper.',5000);
+    openAt(AV.cat, n); openUpload(); return;
+  }
+  if(e.target.closest('#upOpenBtn')){ openUpload(); return; }
+  const b=e.target.closest('button'); if(!b || !b.closest('#fxBody')) return;
+  try{
+    if(b.dataset.toggle){ const p=PAPERS.find(x=>x.id===b.dataset.toggle); busy(true); await admin('setActive',{id:p.id,active:!p.active}); toast(p.active?'Hidden from students':'Visible to students'); }
+    else if(b.dataset.up||b.dataset.down){
+      const id=b.dataset.up||b.dataset.down, list=papersAt(AV.cat,AV.group).slice().sort((a,b)=>(a.order||0)-(b.order||0));
+      const k=list.findIndex(p=>p.id===id), j=b.dataset.up?k-1:k+1; if(j<0||j>=list.length) return;
+      const arr=PAPERS.slice().sort((a,b)=>(a.order||0)-(b.order||0)), ia=arr.indexOf(list[k]), ib=arr.indexOf(list[j]);
+      [arr[ia],arr[ib]]=[arr[ib],arr[ia]]; busy(true,'Saving order…');
       for(let i=0;i<arr.length;i++) if(arr[i].order!==i+1) await admin('setOrder',{id:arr[i].id,order:i+1}); }
-    else if(b.dataset.edit){ busy(true,'Loading paper…'); const r=await admin('getPaper',{id:b.dataset.edit}); EDIT_ID=b.dataset.edit; loadDraft(r.paper,true); tab('pAdd'); busy(false); return; }
+    else if(b.dataset.edit){ busy(true,'Loading paper…'); const r=await admin('getPaper',{id:b.dataset.edit}); EDIT_ID=b.dataset.edit; REVIEW=null; loadDraft(r.paper,true); tab('pAdd'); busy(false); return; }
     else if(b.dataset.del){ const p=PAPERS.find(x=>x.id===b.dataset.del);
       if(!confirm(`Delete "${p.name}"?\n\nStudents will no longer see it. Results already submitted for it are kept.`)) return;
-      busy(true,'Deleting…'); await admin('deletePaper',{id:p.id}); toast('Paper deleted'); }
+      busy(true,'Deleting…'); await admin('deletePaper',{id:p.id}); toast('Deleted'); }
+    else return;
     await loadPapers();
   }catch(err){ toast('Error: '+err.message,5000); }
   busy(false);
 });
 
+/* ---------- upload many .json files into the open folder ---------- */
+let UPQ=[], REVIEW=null;   // REVIEW = index in UPQ being checked in the full form
+function openUpload(){
+  const sheet=isSheetCat(AV.cat);
+  $('upTitle').textContent=`Upload ${sheet?'sheets':'papers'} into: ${folderLabel(AV.cat,AV.group)}`;
+  $('upPanel').hidden=false; renderQueue();
+}
+function closeUpload(){ $('upPanel').hidden=true; UPQ=[]; renderQueue(); }
+$('upClose').addEventListener('click',closeUpload);
+$('upFiles').addEventListener('change',e=>{ addFiles(e.target.files); e.target.value=''; });
+const upDrop=$('upDrop');
+['dragover','dragenter'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.remove('over');}));
+upDrop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+function addFiles(files){
+  [...files].forEach(f=>{ const rd=new FileReader(); rd.onload=()=>{ UPQ.push(makeItem(rd.result, f.name)); renderQueue(); }; rd.readAsText(f,'utf-8'); });
+}
+function makeItem(txt, fname){
+  const it={file:fname, status:'ready', err:''};
+  let d; try{ d=JSON.parse(String(txt).replace(/^﻿/,'')); }catch(e){ it.status='bad'; it.err='Not a valid JSON file'; return it; }
+  if(!d || !Array.isArray(d.questions) || !d.questions.length){ it.status='bad'; it.err='No "questions" in this file'; return it; }
+  const st=d.settings||{};
+  d.settings=st;
+  it.d=d; it.warn=normalise(d);
+  it.name=splitName(st.paperName||d.title||String(fname).replace(/(_questions)?\.json$/i,'').replace(/_/g,' ')).t;
+  it.subject=st.subject||'Mathematics';
+  it.dur=Number(st.durationMin||d.durationMin)||60;
+  it.timed=/timed test/i.test(String(st.exam||''));
+  it.exam=it.timed?'':(st.exam||(isSheetCat(AV.cat)?'':'JEE (Main)'));
+  return it;
+}
+function renderQueue(){
+  const sheet=isSheetCat(AV.cat);
+  if(!UPQ.length){ $('upQueue').innerHTML=''; return; }
+  const ready=UPQ.filter(x=>x.status==='ready').length;
+  $('upQueue').innerHTML=`<table class="uq"><thead><tr><th>File</th><th>Name students see</th><th>Subject</th>${sheet?'<th>Timed test?</th>':''}<th>Time (min)</th><th>Qs</th><th>Check</th><th></th></tr></thead><tbody>${
+    UPQ.map((x,i)=>x.status==='bad'
+      ? `<tr><td style="font-size:12.5px">${esc(x.file)}</td><td colspan="${sheet?6:5}" class="st-err">✕ ${esc(x.err)}</td><td><button class="btn xs light" data-uqdel="${i}">✕</button></td></tr>`
+      : `<tr><td style="font-size:12.5px;word-break:break-all">${esc(x.file)}</td>
+        <td><input type="text" data-uq="${i}" data-k="name" value="${esc(x.name)}" ${x.status!=='ready'?'disabled':''}></td>
+        <td><input type="text" data-uq="${i}" data-k="subject" value="${esc(x.subject)}" ${x.status!=='ready'?'disabled':''}></td>
+        ${sheet?`<td style="text-align:center"><input type="checkbox" data-uq="${i}" data-k="timed" ${x.timed?'checked':''} ${x.status!=='ready'?'disabled':''}></td>`:''}
+        <td>${sheet&&!x.timed?'<span style="color:var(--muted);font-size:12.5px">no timer</span>':`<input type="number" min="1" max="600" data-uq="${i}" data-k="dur" value="${x.dur}" ${x.status!=='ready'?'disabled':''}>`}</td>
+        <td>${x.d.questions.length}</td>
+        <td>${x.status==='done'?'<span class="okk">✓ Uploaded</span>':x.status==='saving'?'Saving…':x.status==='fail'?`<span class="st-err">✕ ${esc(x.err)}</span>`:(x.warn.length?`<span class="wn" title="${esc(x.warn.slice(0,12).join('\n'))}">⚠ ${x.warn.length} warning${x.warn.length>1?'s':''}</span>`:'<span class="okk">✓ OK</span>')}</td>
+        <td style="white-space:nowrap">${x.status==='ready'?`<button class="btn xs ghost" data-uqrev="${i}">Check</button> <button class="btn xs light" data-uqdel="${i}">✕</button>`:''}</td></tr>`).join('')}</tbody></table>
+    <div class="uq-foot"><span class="hint" style="margin:0">"Check" opens the answer key and question preview of one file. Hover a warning to read it.</span>
+      <button class="btn green" type="button" id="uqAll" ${ready?'':'disabled'}>⬆ Upload ${ready} ${sheet?'sheet':'paper'}${ready===1?'':'s'}</button></div>`;
+}
+$('upQueue').addEventListener('input',e=>{ const t=e.target; if(t.dataset.uq===undefined) return; const x=UPQ[+t.dataset.uq];
+  if(t.dataset.k==='timed'){ x.timed=t.checked; renderQueue(); } else if(t.dataset.k==='dur') x.dur=Number(t.value); else x[t.dataset.k]=t.value; });
+$('upQueue').addEventListener('click',async e=>{
+  const del=e.target.closest('[data-uqdel]'); if(del){ UPQ.splice(+del.dataset.uqdel,1); renderQueue(); return; }
+  const rv=e.target.closest('[data-uqrev]'); if(rv){ const i=+rv.dataset.uqrev, x=UPQ[i]; REVIEW=i; EDIT_ID=null;
+    const d=JSON.parse(JSON.stringify(x.d)); d.settings=Object.assign({},d.settings,{paperName:(AV.group?AV.group+' | ':'')+x.name, subject:x.subject, durationMin:x.dur, exam:x.timed?'Timed Test':x.exam, category:AV.cat});
+    loadDraft(d,false); tab('pAdd'); return; }
+  if(e.target.closest('#uqAll')) uploadAll();
+});
+function itemPaper(x){
+  const sheet=isSheetCat(AV.cat);
+  const settings={paperName:(AV.group?AV.group+' | ':'')+String(x.name||'').replace(/\|/g,'-').trim(), exam:sheet&&x.timed?'Timed Test':(x.exam||''),
+    subject:String(x.subject||'').trim(), durationMin:(sheet&&!x.timed)?60:(Number(x.dur)||60), category:AV.cat};
+  return {settings, sections:x.d.sections, instructions:x.d.instructions||[], questions:x.d.questions};
+}
+async function uploadAll(){
+  const todo=UPQ.filter(x=>x.status==='ready');
+  if(todo.some(x=>!String(x.name||'').trim())){ toast('Every file needs a name.'); return; }
+  if(todo.some(x=>(!isSheetCat(AV.cat)||x.timed) && !(Number(x.dur)>0))){ toast('Please fill the time (minutes) for every paper.'); return; }
+  let ok=0;
+  for(const x of todo){ x.status='saving'; renderQueue();
+    try{ await admin('savePaper',{paper:itemPaper(x)}); x.status='done'; ok++; }catch(err){ x.status='fail'; x.err=err.message; }
+    renderQueue(); }
+  toast(`${ok} of ${todo.length} uploaded into ${folderLabel(AV.cat,AV.group)} ✓`,5000);
+  const keep=UPQ; await loadPapers(); UPQ=keep; $('upPanel').hidden=false; renderQueue();
+}
+
 /* ---------- add / edit ---------- */
-function resetForm(){ EDIT_ID=null; DRAFT=null; $('formTitle').textContent='Add a New Paper'; $('dropWrap').style.display=''; $('formBody').style.display='none'; $('fileIn').value=''; $('jsonTxt').value=''; }
-$('cancelForm').addEventListener('click',()=>{resetForm();tab('pPapers');});
+function resetForm(){ EDIT_ID=null; DRAFT=null; REVIEW=null; $('formTitle').textContent='Add a New Paper'; $('dropWrap').style.display=''; $('formBody').style.display='none'; $('fileIn').value=''; $('jsonTxt').value=''; }
+$('cancelForm').addEventListener('click',()=>{resetForm();tab('pPapers');renderFx();});
 $('fileIn').addEventListener('change',e=>{const f=e.target.files[0]; if(f) readFile(f);});
 const drop=$('drop');
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
@@ -286,7 +479,8 @@ function normalise(d){
 function loadDraft(d, editing){
   DRAFT=JSON.parse(JSON.stringify(d)); const warn=normalise(DRAFT); const st=DRAFT.settings||{};
   $('formTitle').textContent=editing?('Edit Paper — '+(st.paperName||'')):'Add a New Paper';
-  $('dropWrap').style.display=editing?'none':''; $('formBody').style.display='';
+  $('dropWrap').style.display=(editing||REVIEW!==null)?'none':''; $('formBody').style.display='';
+  $('formWhere').textContent = REVIEW!==null ? ('Saving into: '+folderLabel(AV.cat,AV.group)+'  ·  use "Sub-folder | Title" in the name to change the sub-folder') : '';
   $('fName').value=st.paperName||''; $('fExam').value=st.exam||'JEE (Main)'; $('fSubject').value=st.subject||'Mathematics'; $('fDur').value=st.durationMin||60; $('fCat').innerHTML=catOpts(guessCat(st));
   renderSecTable(); renderKey(warn);
   $('pvSel').innerHTML=DRAFT.questions.map((q,i)=>`<option value="${i}">Question ${i+1} — ${esc(q.topic)}</option>`).join('');
@@ -330,7 +524,9 @@ $('saveBtn').addEventListener('click',async()=>{
   DRAFT.settings={paperName:name, exam:$('fExam').value.trim(), subject:$('fSubject').value.trim(), durationMin:dur, category:$('fCat').value};
   const paper={settings:DRAFT.settings, sections:DRAFT.sections, instructions:DRAFT.instructions||[], questions:DRAFT.questions};
   busy(true,'Saving paper…');
-  try{ await admin('savePaper',{paper, id:EDIT_ID||undefined}); toast(EDIT_ID?'Paper updated ✓':'Paper added — students can see it now ✓',4500); resetForm(); tab('pPapers'); }
+  try{ await admin('savePaper',{paper, id:EDIT_ID||undefined}); toast(EDIT_ID?'Paper updated ✓':'Paper added — students can see it now ✓',4500);
+       const rv=REVIEW; if(rv!==null && UPQ[rv]) UPQ[rv].status='done';
+       resetForm(); tab('pPapers'); const keep=UPQ; await loadPapers(); if(rv!==null){ UPQ=keep; $('upPanel').hidden=false; renderQueue(); } }
   catch(err){ toast('Could not save: '+err.message,6000); }
   busy(false);
 });

@@ -9,7 +9,7 @@ window.APP_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycby0H8pi7yDw8Fh3oYvcVPMYsBB1jXDnybLQ2653OH8BwGw-GXE7IQ6X63uyn5edTZI/exec",
 
   /* Heading shown across the site */
-  HEADING: "Satyansh's Test Papers",
+  HEADING: "Satyansh Sir's Test Papers",
 
   /* Student login: the same Supabase project as the Doubt Portal (publishable key is public) */
   SUPABASE_URL: "https://axznixboebvixkigojvj.supabase.co",
@@ -22,23 +22,23 @@ window.APP_CONFIG = {
   /* Folders students see after login. "id" must match the paper's category.
      practice: true = sheet folder: no timer, no single attempt, every question checked instantly. */
   FOLDERS: [
-    { id: "topic",  title: "Topic-wise Papers",      desc: "Chapter and topic tests",                    icon: "📘", bySubject: true },
+    { id: "topic",  title: "Topic-wise Papers",      desc: "Chapter and topic tests",                    icon: "📘" },
     { id: "full",   title: "Full Syllabus Papers",   desc: "Tests on the complete syllabus",             icon: "📚" },
-    { id: "main3h", title: "JEE Main 3-Hour Papers", desc: "Full-length papers in the JEE Main pattern", icon: "⏱️", allSubjects: true },
+    { id: "main3h", title: "JEE Main 3-Hour Papers", desc: "Full-length papers in the JEE Main pattern", icon: "⏱️" },
     { id: "sheet",  title: "Practice Sheets",        desc: "Tap an option, check instantly, see solutions", icon: "📝", practice: true },
     { id: "pyq",    title: "IIT JEE PYQs Practice",  desc: "Year-wise, topic-wise and sub-topic-wise previous year questions", icon: "🎯", pyq: true }
   ],
 
-  /* Subjects. Set show: true to switch Physics / Chemistry on later.
-     With only one subject on, Topic-wise opens straight to the paper list.
-     Papers whose Subject mentions a switched-off subject are not shown to students. */
+  /* Subjects. Every folder can hold papers of any subject (or all three in one paper).
+     Inside a folder that holds 2+ subjects, students get "All / Maths / Physics / Chemistry" filter buttons.
+     A paper's subject comes from its Subject field ("Mathematics", "Physics, Chemistry", …); blank = the first one here. */
   /* PYQ Practice: show the exam/date tag (e.g. "JEE Main 2025 · 22 Jan Shift 1") on every question card.
      false = the tag is shown only inside the solution. */
   PYQ_SHOW_SOURCE: true,
 
   SUBJECTS: [
-    { name: "Mathematics", show: true,  icon: "📐" },
-    { name: "Physics",     show: false, icon: "🧲" },
-    { name: "Chemistry",   show: false, icon: "⚗️" }
+    { name: "Mathematics", short: "Maths", show: true,  icon: "📐" },
+    { name: "Physics",     show: true,  icon: "🧲" },
+    { name: "Chemistry",   show: true,  icon: "⚗️" }
   ]
 };

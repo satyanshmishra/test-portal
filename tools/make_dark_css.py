@@ -15,6 +15,7 @@ W = ':where(html[data-theme="dark"])'      # zero specificity: the twin rules ke
 VARS = """{P}{color-scheme:dark;
   --bg:#0f1420; --card:#171e2c; --ink:#e6eaf2; --muted:#9aa5b8; --line:#2a3447;
   --brand:#2c5fa6; --brand-dk:#3a70bd; --brand-lt:#1c2a42;
+  --hero:#121b2e; --fold:#7ea3e8; --foldtab:#98b6ee; --fold-ink:#0b1730; --acc:#d62839; --acc-dk:#b81f2f; --pyqbg:#16223a;
   --nv:#2a3242; --nv-ink:#c9d0dc;
   --na:#e5615a; --an:#33a866; --mr:#8b63d6;
   --warn:#e09b1a; --danger:#e0524a;

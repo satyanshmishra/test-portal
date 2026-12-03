@@ -1,6 +1,7 @@
 :root{
-  --bg:#f3f5f9; --card:#ffffff; --ink:#1c2333; --muted:#5d6678; --line:#dde2ea;
-  --brand:#1f4e8c; --brand-dk:#173b6a; --brand-lt:#e8eff9;
+  --bg:#f4f6fa; --card:#ffffff; --ink:#14213d; --muted:#5b6780; --line:#e2e7ef;
+  --brand:#1f4fa3; --brand-dk:#14306b; --brand-lt:#e8eef9;
+  --hero:#14306b; --fold:#2f62b5; --foldtab:#4a7cc9; --fold-ink:#ffffff; --acc:#d62839; --acc-dk:#b81f2f; --pyqbg:#eef3fc;
   --nv:#e4e7ec; --nv-ink:#3a4150;
   --na:#e0524a; --an:#2b9a59; --mr:#7a4fc8;
   --warn:#d98a00; --danger:#d23b33;
@@ -9,7 +10,11 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",Arial,sans-serif;font-size:16px;line-height:1.5}
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url("fonts/poppins-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url("fonts/poppins-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url("fonts/poppins-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url("fonts/poppins-latin-700-normal.woff2") format("woff2")}
+body{background:var(--bg);color:var(--ink);font-family:"Poppins","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",Arial,sans-serif;font-size:15.5px;line-height:1.55}
 button{font-family:inherit;font-size:inherit;cursor:pointer}
 .screen{display:none;min-height:100vh}
 .screen.active{display:block}
@@ -737,3 +742,109 @@ body:has(.screen.active > .topbar) .theme-btn.floating{display:none}
 .btn.gbtn{display:flex;align-items:center;justify-content:center;gap:10px}
 .btn.gbtn:before{content:"G";font-weight:900;color:#4285f4;background:#fff;border:1px solid var(--line);border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
 input[readonly]{opacity:.75;cursor:not-allowed}
+
+/* =================== NEW LOOK (Dec 2026): one navy, light folders, red only on the main button =================== */
+.topbar{background:var(--hero)}
+.brandline{display:flex;align-items:center;gap:12px}
+.brand-logo{width:44px;height:44px;border-radius:50%;background:#4bc8ef;flex:none;border:2px solid rgba(255,255,255,.75);object-fit:cover}
+.topbar.lightbar{background:var(--card);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line);position:sticky}
+.lightbar .brand-logo{border-color:var(--line)}
+.lightbar .t1{font-size:19px;font-weight:700;color:var(--ink)}
+.lightbar .btn.onbrand{background:var(--card);color:var(--ink);border-color:var(--line)}
+.lightbar .btn.onbrand:hover{background:var(--brand-lt)}
+.lightbar .theme-btn{background:var(--card);border-color:var(--line)}
+.umenu{display:flex;align-items:center;gap:10px;padding:0 4px}
+.lightbar .user-box .avatar{background:var(--brand-dk);color:#fff}
+.lightbar .user-box .nm{color:var(--ink);font-size:14px}
+.lightbar .user-box .ph{color:var(--muted)}
+.home-hero{background:var(--hero);color:#fff}
+.home-hero[hidden]{display:none}
+.hh-in{max-width:1100px;margin:0 auto;padding:26px 16px}
+.home-hero h1{margin:0 0 4px;font-size:27px;line-height:1.25}
+.home-hero p{margin:0;color:#c5d1ea;font-size:14.5px}
+.page-head h1{color:var(--ink)}
+
+/* folders: small card, folder icon, name + count */
+.paper-grid.folder-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.folder-card{flex-direction:row;align-items:center;gap:14px;padding:12px 16px;border-top:1px solid var(--line)}
+.folder-card:hover{transform:translateY(-1px)}
+.folder-card .f-ico{line-height:0;flex:none}
+.fsvg{width:50px;height:39px;display:block}
+.fsvg .ft{fill:var(--foldtab)} .fsvg .fp{fill:#fff;opacity:.9} .fsvg .fb{fill:var(--fold)}
+.folder-card .f-body{flex:1;min-width:0;gap:1px}
+.folder-card .f-body b{font-size:15.5px;color:var(--ink);line-height:1.3}
+.folder-card .f-count,.folder-card.empty-f .f-count{margin:0;background:none;padding:0;border-radius:0;color:var(--muted);font-weight:500;font-size:13px}
+.folder-card .f-arr{color:var(--brand);font-size:24px;font-weight:600;line-height:1}
+.folder-card.empty-f .fsvg{opacity:.45}
+
+/* the highlighted PYQ folder */
+.pyq-hero{grid-column:1/-1;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:18px 20px;margin-bottom:6px;
+  background:var(--pyqbg);border:1.5px solid var(--fold);border-left:6px solid var(--fold);transition:.15s}
+.pyq-hero:hover{box-shadow:0 8px 22px rgba(20,48,107,.14);transform:translateY(-1px)}
+.pyh-top{display:flex;align-items:center;gap:16px}
+.pyq-hero .fsvg{width:66px;height:51px}
+.pyh-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pyh-tag{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.4px;color:#8a5a00;background:#fff1cc;border-radius:20px;padding:2px 10px}
+.pyh-txt b{font-size:20px;color:var(--ink);line-height:1.3}
+.pyh-desc{font-size:13.5px;color:var(--muted);line-height:1.45}
+.pyh-go{flex:none;background:var(--fold);color:var(--fold-ink);font-weight:700;padding:10px 18px;border-radius:8px;white-space:nowrap}
+.pyh-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding-top:12px;border-top:2px solid var(--fold)}
+.ph-stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 14px;display:flex;flex-direction:column;line-height:1.25}
+.ph-stat b{font-size:17px;color:var(--brand-dk)}
+.ph-stat small{font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* subject filter chips inside a folder */
+.subj-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.subj-chips:empty{display:none}
+.schip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600}
+.schip.on{background:var(--brand-dk);border-color:var(--brand-dk);color:#fff}
+
+/* login: the box in the middle, short points floating around it */
+#login .lstage{position:relative;min-height:calc(100vh - 66px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px;overflow:hidden}
+.lgrid{position:absolute;inset:0;background-image:radial-gradient(var(--line) 1.3px,transparent 1.3px);background-size:26px 26px;pointer-events:none}
+#login .login-card{position:relative;z-index:2;max-width:420px;padding:28px 28px 24px;box-shadow:0 10px 30px rgba(20,48,107,.12)}
+.lc-logo{display:flex;justify-content:center;margin:-4px 0 10px}
+.lc-logo img{width:84px;height:84px;border-radius:50%;background:#4bc8ef;border:3px solid var(--brand-lt)}
+#login .aview h1{text-align:center;color:var(--ink);font-size:22px}
+#login .aview > .sub{text-align:center;font-size:14px}
+#login .login-card .btn:not(.light):not(.ghost){background:var(--acc)}
+#login .login-card .btn:not(.light):not(.ghost):hover{background:var(--acc-dk)}
+.lpt{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px 8px 10px;font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.lpt i{width:26px;height:26px;border-radius:50%;background:var(--brand-lt);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lpts-h{font-size:12px;font-weight:700;letter-spacing:.8px;color:var(--muted)}
+@keyframes lbob{50%{transform:translateY(-10px)}}
+@media (min-width:1000px){
+  .lpts{position:absolute;inset:0;z-index:1;pointer-events:none}
+  .lpts-h{display:none}
+  .lpt{position:absolute;animation:lbob 6s ease-in-out infinite}
+  .lpt.lp1{top:14%;left:8%} .lpt.lp2{top:12%;right:8%;animation-delay:-3s} .lpt.lp3{top:46%;left:4%;animation-delay:-1.5s}
+  .lpt.lp4{top:48%;right:5%;animation-delay:-4.5s} .lpt.lp5{bottom:14%;left:11%;animation-delay:-2s} .lpt.lp6{bottom:12%;right:12%;animation-delay:-5s}
+}
+@media (max-width:999px){
+  #login .lstage{justify-content:flex-start;padding:18px 12px 30px;gap:16px}
+  .lpts{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px}
+  .lpts-h{width:100%;text-align:center;margin-top:4px}
+  .lpt{font-size:12.5px;padding:6px 12px 6px 8px}
+}
+@media (prefers-reduced-motion:reduce){ .lpt{animation:none!important} }
+@media (max-width:700px){
+  .lightbar .t1{font-size:16px}
+  .brand-logo{width:38px;height:38px}
+  #login .login-card{padding:22px}
+  .home-hero h1{font-size:22px}
+  .hh-in{padding:20px 14px}
+  .paper-grid.folder-grid{grid-template-columns:1fr;gap:8px}
+  .folder-card{padding:10px 12px}
+  .pyh-top{flex-wrap:wrap;gap:12px}
+  .pyq-hero .fsvg{width:52px;height:40px}
+  .pyh-txt{flex:1 1 calc(100% - 70px)}
+  .pyh-txt b{font-size:17px}
+  .pyh-go{width:100%;text-align:center}
+  .ph-stat{flex:1 1 40%}
+  #papers .user-box .umenu{order:-1;flex:1 1 100%}
+}
+/* keep the new look in dark mode too (dark.css twins of the old rules must not win) */
+#login .lc-logo img{border-radius:50%;background:#4bc8ef}
+.paper-grid .folder-card{border-top:1px solid var(--line)}
+.paper-grid .folder-card .f-body b{color:var(--ink)}
+#papers .page-head h1{color:var(--ink)}

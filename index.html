@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Satyansh's Test Papers — Online Mock Tests</title>
-<link rel="stylesheet" href="assets/app.css?v=26111902">
-<link rel="stylesheet" href="assets/dark.css?v=26111902">
-<meta name="theme-color" content="#1f4e8c">
+<title>Satyansh Sir's Test Papers — Online Mock Tests</title>
+<link rel="stylesheet" href="assets/app.css?v=26120402">
+<link rel="stylesheet" href="assets/dark.css?v=26120402">
+<meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111904"></script>
 <script src="assets/cloud.js?v=26111904"></script>
-<script src="config.js?v=26112303"></script>
+<script src="config.js?v=26120402"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script>
@@ -25,16 +25,22 @@ window.MathJax = {
 
 <!-- ================= LOGIN / ACCOUNT ================= -->
 <section id="login" class="screen active">
-  <div class="wrap">
+  <header class="topbar lightbar">
+    <div class="topbar-in">
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div class="t1 js-brand-plain"></div></div>
+    </div>
+  </header>
+  <div class="lstage">
+    <div class="lgrid" aria-hidden="true"></div>
     <div class="card login-card">
-      <span class="paper-tag js-brand"></span>
+      <div class="lc-logo"><img src="assets/logo.png" alt="Satyansh Sir"></div>
       <div class="msg-box err" id="cfgErr" style="display:none">The test server is not connected yet. Please try again later.</div>
       <div id="authMsg"></div>
 
       <!-- Log in -->
       <form class="aview" id="vLogin" novalidate>
         <h1>Student Login</h1>
-        <p class="sub">Use the same email and password as the Doubt Portal.</p>
+        <p class="sub">Same account as the Doubt Portal</p>
         <div class="field"><label for="lEmail">Email</label>
           <input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com" maxlength="120"></div>
         <div class="field"><label for="lPass">Password</label>
@@ -126,28 +132,32 @@ window.MathJax = {
         <p class="alinks"><button type="button" class="linkbtn" id="pLogout">Log out</button></p>
       </form>
     </div>
+    <div class="lpts"><div class="lpts-h">AFTER LOGIN YOU GET</div><span class="lpt lp1"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></i>Timed Mock Tests</span><span class="lpt lp2"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg></i>JEE Main + Advanced PYQs</span><span class="lpt lp3"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></i>Practice Sheets</span><span class="lpt lp4"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>Result Analysis</span><span class="lpt lp5"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M15 14.5c3 0 6 1.8 6 5"/></svg></i>Group Study</span><span class="lpt lp6"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></i>Star &amp; Revise</span></div>
   </div>
 </section>
 
 <!-- ================= FOLDERS & PAPER LIST ================= -->
 <section id="papers" class="screen">
-  <header class="topbar appbar">
+  <header class="topbar lightbar appbar">
     <div class="topbar-in">
-      <div class="tb-left"><div class="t1 js-brand-plain"></div><div class="t2">Online Mock Tests</div></div>
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div class="t1 js-brand-plain"></div></div>
       <div class="user-box">
-        <div class="avatar js-avatar">?</div>
-        <div><div class="nm js-uname"></div><div class="ph js-uemail"></div></div>
         <a class="btn small onbrand" href="live.html" style="text-decoration:none">🎯 Live Quiz</a>
         <a class="btn small onbrand" href="live-control.html" id="hostCtl" style="text-decoration:none" hidden>🎛️ Host Control</a>
         <button class="btn small onbrand" id="gsOpen" type="button">👥 Group Study</button>
+        <div class="umenu"><div class="avatar js-avatar">?</div><div class="um-txt"><div class="nm js-uname"></div><div class="ph js-uemail"></div></div></div>
         <button class="btn small onbrand" id="logoutBtn" type="button">Logout</button>
       </div>
     </div>
   </header>
+  <div class="home-hero" id="homeHero">
+    <div class="hh-in"><h1>Welcome back, <span class="js-ufirst"></span></h1><p id="hhSub"></p></div>
+  </div>
   <div class="wrap">
     <nav class="crumbs" id="crumbs"></nav>
     <div class="page-head"><h1 id="listTitle">Your Test Papers</h1><p id="listSub"></p></div>
     <div id="paperMsg"></div>
+    <div class="subj-chips" id="subjChips"></div>
     <div class="paper-grid" id="paperGrid"></div>
   </div>
 </section>
@@ -291,7 +301,7 @@ window.MathJax = {
 <section id="sheet" class="screen">
   <header class="topbar appbar">
     <div class="topbar-in">
-      <div class="tb-left"><div class="t1 js-brand-plain"></div><div class="t2">Practice Sheets</div></div>
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div><div class="t1 js-brand-plain"></div><div class="t2">Practice Sheets</div></div></div>
       <button class="btn small onbrand" id="sheetBack" type="button">← All Sheets</button>
     </div>
   </header>
@@ -324,7 +334,7 @@ window.MathJax = {
 <section id="pyq" class="screen">
   <header class="topbar appbar">
     <div class="topbar-in">
-      <div class="tb-left"><div class="t1 js-brand-plain"></div><div class="t2" id="pyqTopT">PYQs Practice</div></div>
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div><div class="t1 js-brand-plain"></div><div class="t2" id="pyqTopT">PYQs Practice</div></div></div>
       <div class="pyq-tb-btns">
         <button class="btn small onbrand pyq-fbtn" id="pyqFilterBtn" type="button">☰ Filters</button>
         <button class="btn small onbrand" id="pyqBack" type="button">← Folders</button>
@@ -357,7 +367,7 @@ window.MathJax = {
 <section id="group" class="screen">
   <header class="topbar appbar">
     <div class="topbar-in">
-      <div class="tb-left"><div class="t1 js-brand-plain"></div><div class="t2">Group Study</div></div>
+      <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div><div class="t1 js-brand-plain"></div><div class="t2">Group Study</div></div></div>
       <div class="user-box"><button class="btn small onbrand" id="gsBack" type="button">← Folders</button></div>
     </div>
   </header>
@@ -391,7 +401,7 @@ window.MathJax = {
    ===================================================================== */
 const CFG = window.APP_CONFIG || {};
 const API = (CFG.API_URL || '').trim();
-const BRAND = CFG.HEADING || "Satyansh's Test Papers";
+const BRAND = CFG.HEADING || "Satyansh Sir's Test Papers";
 const LET = 'ABCDEFGH'.split('');
 const $ = id => document.getElementById(id);
 const LS = {
@@ -471,6 +481,7 @@ function setUserUI(){
   document.querySelectorAll('.js-uname').forEach(e=>e.textContent=nm);
   document.querySelectorAll('.js-uemail').forEach(e=>e.textContent=USER.email);
   document.querySelectorAll('.js-avatar,.js-avatar2').forEach(e=>e.textContent=nm.charAt(0).toUpperCase());
+  document.querySelectorAll('.js-ufirst').forEach(e=>e.textContent=String(USER.name||'').split(' ')[0]||'Student');
 }
 
 /* ---------- pending submissions (offline safety) ---------- */
@@ -730,24 +741,19 @@ const FOLDERS = (CFG.FOLDERS && CFG.FOLDERS.length) ? CFG.FOLDERS : [
   {id:'main3h', title:'JEE Main 3-Hour Papers', desc:'Full-length papers in the JEE Main pattern', icon:'⏱️', allSubjects:true},
   {id:'sheet', title:'Practice Sheets', desc:'Tap an option, check instantly, see solutions', icon:'📝', practice:true}
 ];
-const SUBJECTS = (CFG.SUBJECTS && CFG.SUBJECTS.length) ? CFG.SUBJECTS : [{name:'Mathematics', show:true}];
-const shownSubjects = () => SUBJECTS.filter(s=>s.show);
-/* which subject a paper belongs to (blank subject = first shown subject) */
-function subjectOf(p){
+const SUBJECTS = (CFG.SUBJECTS && CFG.SUBJECTS.length) ? CFG.SUBJECTS : [{name:'Mathematics'},{name:'Physics'},{name:'Chemistry'}];
+/* the subjects a paper covers (from its Subject field); blank = Mathematics */
+function subjectsOf(p){
   const t=String(p.subject||'').toLowerCase();
-  const hit=SUBJECTS.find(s=>t.indexOf(s.name.toLowerCase())>=0);
-  return hit ? hit.name : (shownSubjects()[0]||{}).name;
+  const hit=SUBJECTS.filter(s=>t.indexOf(s.name.toLowerCase())>=0 || (s.short && t.indexOf(s.short.toLowerCase())>=0)).map(s=>s.name);
+  return hit.length ? hit : [SUBJECTS[0].name];
 }
-/* a paper that mentions a subject that is switched off is not shown at all */
-function paperVisible(p){
-  const f=FOLDERS.find(x=>x.id===(p.category||'topic'));
-  if(f && f.allSubjects) return true;      // e.g. JEE Main 3-Hour papers: all three subjects always shown
-  const t=String(p.subject||'').toLowerCase();
-  return !SUBJECTS.some(s=>!s.show && t.indexOf(s.name.toLowerCase())>=0);
-}
+const subjectOf = p => subjectsOf(p)[0];
+/* every paper is shown: any folder can hold Maths, Physics, Chemistry or all three together */
+const paperVisible = () => true;
 const folderOf = id => FOLDERS.find(f=>f.id===id);
 function papersIn(cat, subject){
-  return PAPERS.filter(p=>paperVisible(p) && (p.category||'topic')===cat && (!subject || subjectOf(p)===subject));
+  return PAPERS.filter(p=>paperVisible(p) && (p.category||'topic')===cat && (!subject || subjectsOf(p).includes(subject)));
 }
 const doneCount = list => list.filter(p=>ATTEMPTS[p.id]).length;
 
@@ -773,12 +779,15 @@ function crumbs(parts){
     ? `<button type="button" class="linkbtn" data-go='${esc(JSON.stringify(c.view))}'>${esc(c.label)}</button><span>›</span>`
     : `<b>${esc(c.label)}</b>`).join('');
 }
+const FOLDER_SVG = '<svg class="fsvg" viewBox="0 0 100 78" aria-hidden="true"><path d="M4 10a6 6 0 0 1 6-6h24l9 9h47a6 6 0 0 1 6 6v4H4z" class="ft"/><rect x="10" y="14" width="80" height="20" rx="2" class="fp"/><path d="M4 22h92v50a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" class="fb"/></svg>';
+const RESULTS_SVG = '<svg class="fsvg" viewBox="0 0 100 78" aria-hidden="true"><rect x="4" y="4" width="92" height="70" rx="8" class="fb"/><path d="M24 58V40M42 58V24M60 58V34M78 58V18" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg>';
 function folderCard(icon, title, desc, n, done, go, empty, unit){
   unit = unit || 'paper';
-  return `<button type="button" class="card folder-card${n?'':' empty-f'}" data-go='${esc(JSON.stringify(go))}'>
-    <span class="f-ico">${icon}</span>
-    <span class="f-body"><b>${esc(title)}</b><span>${esc(desc)}</span></span>
-    <span class="f-count">${n ? `${n} ${unit}${n>1?'s':''}${done?` · ${done} done`:''}` : esc(empty||'Coming soon')}</span>
+  const svg = icon==='📊' ? RESULTS_SVG : FOLDER_SVG;
+  return `<button type="button" class="card folder-card${n?'':' empty-f'}" data-go='${esc(JSON.stringify(go))}'${desc?` title="${esc(desc)}"`:''}>
+    <span class="f-ico">${svg}</span>
+    <span class="f-body"><b>${esc(title)}</b><span class="f-count">${n ? `${n} ${unit}${n>1?'s':''}${done?` · ${done} done`:''}` : esc(empty||'Coming soon')}</span></span>
+    <span class="f-arr" aria-hidden="true">›</span>
   </button>`;
 }
 /* "Group | Title" in a paper's name puts it in a sub-folder (e.g. "Complex Numbers | Test 2") */
@@ -794,13 +803,19 @@ const natCmp = (a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity
 function renderPapers(){
   const grid=$('paperGrid');
   grid.classList.toggle('folder-grid', VIEW.level==='home' || VIEW.level==='subjects');
+  $('homeHero').hidden = VIEW.level!=='home';
+  $('subjChips').innerHTML='';
   if(VIEW.level==='home'){
-    crumbs([]); $('listTitle').textContent='Your Test Papers';
-    $('listSub').textContent='Choose a folder. Each paper can be attempted once. You can see your result and solutions anytime from My Results.';
+    crumbs([]); $('listTitle').textContent='Your Folders';
+    $('listSub').textContent='Each paper can be attempted once. Your results and solutions stay in My Results.';
     const nRes=Object.keys(ATTEMPTS).length+(LIVE_HIST?LIVE_HIST.length:0);
-    grid.innerHTML = FOLDERS.filter(f=>!f.hidden).map(f=>{
+    const last=Object.values(ATTEMPTS).filter(a=>a.score!==undefined&&a.score!==''&&a.score!==null).sort((x,y)=>String(y.time||'').localeCompare(String(x.time||'')))[0];
+    $('hhSub').textContent = Object.keys(ATTEMPTS).length
+      ? `${Object.keys(ATTEMPTS).length} test${Object.keys(ATTEMPTS).length>1?'s':''} attempted${last&&last.maxMarks?` · Last score ${last.score} / ${last.maxMarks}`:''}`
+      : 'Pick a folder below and start practising.';
+    const pyqF = FOLDERS.find(f=>f.pyq && !f.hidden);
+    grid.innerHTML = (pyqF ? pyqHeroCard(pyqF) : '') + FOLDERS.filter(f=>!f.hidden && !f.pyq).map(f=>{
       const list=papersIn(f.id);
-      if(f.pyq) return pyqFolderCard(f);
       return f.practice
         ? folderCard(f.icon||'📝', f.title, f.desc||'', list.length, sheetsDone(list), {level:'folder', cat:f.id}, '', 'sheet')
         : folderCard(f.icon||'📁', f.title, f.desc||'', list.length, doneCount(list), {level:'folder', cat:f.id});
@@ -811,15 +826,13 @@ function renderPapers(){
   if(VIEW.level==='results') return renderResults();
   if(VIEW.level==='pyq') return renderPyqFolders();
   const f=folderOf(VIEW.cat)||FOLDERS[0];
-  const subs=shownSubjects();
-  if(VIEW.level==='folder' && f.bySubject && subs.length>1){      // subject sub-folders (only when 2+ subjects are on)
-    crumbs([{label:'All Folders',view:{level:'home'}},{label:f.title}]);
-    $('listTitle').textContent=f.title; $('listSub').textContent='Choose a subject.';
-    grid.classList.add('folder-grid');
-    grid.innerHTML = subs.map(s=>{ const list=papersIn(f.id,s.name);
-      return folderCard(s.icon||'📗', s.name, s.desc||'', list.length, f.practice?sheetsDone(list):doneCount(list), {level:'folder', cat:f.id, subject:s.name}, '', f.practice?'sheet':''); }).join('');
-    return;
-  }
+  // subject filter: only when this folder holds papers of 2+ subjects
+  const inFolder=papersIn(f.id);
+  const present=SUBJECTS.map(x=>x.name).filter(n=>inFolder.some(p=>subjectsOf(p).includes(n)));
+  if(present.length>1){
+    const chip=(lab,val)=>`<button type="button" class="schip${(VIEW.subject||'')===val?' on':''}" data-go='${esc(JSON.stringify(Object.assign({},VIEW,{subject:val||undefined})))}'>${esc(lab)}</button>`;
+    $('subjChips').innerHTML = chip('All subjects','') + present.map(n=>chip(n,n)).join('');
+  } else if(VIEW.subject) VIEW.subject=undefined;
   let all=papersIn(f.id, VIEW.subject);
   const base={level:'folder',cat:f.id}; if(VIEW.subject) base.subject=VIEW.subject;
   // an extra folder level that collects some sub-folders (e.g. the levelled chapter tests in Topic-wise)
@@ -828,15 +841,14 @@ function renderPapers(){
   if(isSup) all=all.filter(inSup);
   else if(SUP){ const sl=all.filter(inSup); all=all.filter(p=>!inSup(p));
     if(sl.length) supCard=folderCard(SUP.icon||'📂', SUP.name, SUP.desc||'', sl.length, doneCount(sl), Object.assign({sup:1}, base)); }
-  const gbase = isSup ? Object.assign({sup:1}, base) : base;
+  const gbase = isSup ? Object.assign({sup:1}, base) : base;   // (base keeps the subject filter)
   const trail=[{label:'All Folders',view:{level:'home'}}];
-  if(VIEW.subject) trail.push({label:f.title,view:{level:'folder',cat:f.id}});
-  const lv=[{label:VIEW.subject||f.title,view:base}];
+  const lv=[{label:f.title,view:base}];
   if(isSup) lv.push({label:SUP.name,view:gbase});
   if(VIEW.group) lv.push({label:VIEW.group});
   lv[lv.length-1]={label:lv[lv.length-1].label}; trail.push(...lv);
   crumbs(trail);
-  $('listTitle').textContent = VIEW.group ? VIEW.group : (isSup ? SUP.name : (VIEW.subject ? f.title+' — '+VIEW.subject : f.title));
+  $('listTitle').textContent = VIEW.group ? VIEW.group : (isSup ? SUP.name : f.title);
   // sub-folders (groups) inside this folder
   let groupCards='', list=all;
   if(VIEW.group) list=all.filter(p=>splitName(p.name).g===VIEW.group);
@@ -1995,7 +2007,7 @@ window.addEventListener('hashchange',()=>{ if(/access_token=|error_description=/
   busy(false);
 })();
 </script>
-<script src="assets/pyq.js?v=26111904"></script>
+<script src="assets/pyq.js?v=26120402"></script>
 <script src="assets/group.js?v=26111904"></script>
 <script src="assets/nav.js?v=26120401"></script>
 </body>

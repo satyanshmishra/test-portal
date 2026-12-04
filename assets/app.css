@@ -841,10 +841,37 @@ input[readonly]{opacity:.75;cursor:not-allowed}
   .pyh-txt b{font-size:17px}
   .pyh-go{width:100%;text-align:center}
   .ph-stat{flex:1 1 40%}
-  #papers .user-box .umenu{order:-1;flex:1 1 100%}
+  #papers .user-box .umenu{flex:1 1 auto}
 }
 /* keep the new look in dark mode too (dark.css twins of the old rules must not win) */
 #login .lc-logo img{border-radius:50%;background:#4bc8ef}
 .paper-grid .folder-card{border-top:1px solid var(--line)}
 .paper-grid .folder-card .f-body b{color:var(--ink)}
 #papers .page-head h1{color:var(--ink)}
+
+/* ---- long maths never makes the page wider than the screen ----
+   grid columns may shrink below their content; a long formula scrolls sideways inside its own box */
+.exam-grid,.sol-grid{grid-template-columns:minmax(0,1fr) 330px}
+.sol-grid{grid-template-columns:minmax(0,1fr) 300px}
+.qpanel,.q-body,.q-text,.sol-opt,.opt,.sol-box,.st{min-width:0}
+.q-text,.sol-box .st,.ot,.opt{overflow-wrap:anywhere}
+mjx-container[display="true"]{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0;-webkit-overflow-scrolling:touch}
+mjx-container.mj-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0;-webkit-overflow-scrolling:touch}
+.screen{overflow-x:clip}
+@media (max-width:900px){ .exam-grid,.sol-grid{grid-template-columns:minmax(0,1fr)} }
+
+/* ---- top-bar buttons: icon + word on big screens, icon only on phones ---- */
+.btn.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ib .bi{flex:none}
+.btn.ib .bt{white-space:nowrap}
+@media (max-width:700px){
+  .user-box .btn.ib .bt{display:none}
+  .user-box .btn.ib{flex:none!important;width:42px;height:42px;padding:0!important;font-size:18px;border-radius:10px}
+  #papers .user-box{flex-wrap:nowrap;width:100%;gap:8px}
+  #papers .user-box .umenu{flex:1 1 auto;min-width:0;padding:0}
+  #papers .user-box .um-txt{min-width:0}
+  #papers .user-box .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #papers .user-box .ph{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #papers .user-box .avatar{width:36px;height:36px;font-size:15px;flex:none}
+  #aDash .user-box{gap:8px}
+}

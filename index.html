@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satyansh Sir's Test Papers — Online Mock Tests</title>
-<link rel="stylesheet" href="assets/app.css?v=26120402">
-<link rel="stylesheet" href="assets/dark.css?v=26120402">
+<link rel="stylesheet" href="assets/app.css?v=26120408">
+<link rel="stylesheet" href="assets/dark.css?v=26120408">
 <meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111904"></script>
 <script src="assets/cloud.js?v=26111904"></script>
@@ -142,11 +142,11 @@ window.MathJax = {
     <div class="topbar-in">
       <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div class="t1 js-brand-plain"></div></div>
       <div class="user-box">
-        <a class="btn small onbrand" href="live.html" style="text-decoration:none">🎯 Live Quiz</a>
-        <a class="btn small onbrand" href="live-control.html" id="hostCtl" style="text-decoration:none" hidden>🎛️ Host Control</a>
-        <button class="btn small onbrand" id="gsOpen" type="button">👥 Group Study</button>
         <div class="umenu"><div class="avatar js-avatar">?</div><div class="um-txt"><div class="nm js-uname"></div><div class="ph js-uemail"></div></div></div>
-        <button class="btn small onbrand" id="logoutBtn" type="button">Logout</button>
+        <a class="btn small onbrand ib" href="live.html" style="text-decoration:none" title="Live Quiz" aria-label="Live Quiz">🎯<span class="bt"> Live Quiz</span></a>
+        <a class="btn small onbrand ib" href="live-control.html" id="hostCtl" style="text-decoration:none" title="Host Control" aria-label="Host Control" hidden>🎛️<span class="bt"> Host Control</span></a>
+        <button class="btn small onbrand ib" id="gsOpen" type="button" title="Group Study" aria-label="Group Study">👥<span class="bt"> Group Study</span></button>
+        <button class="btn small onbrand ib" id="logoutBtn" type="button" title="Logout" aria-label="Logout"><svg class="bi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="bt"> Logout</span></button>
       </div>
     </div>
   </header>
@@ -426,9 +426,21 @@ function typeset(el,tries=0){
   if(window.MathJax && MathJax.startup && MathJax.startup.promise && MathJax.typesetPromise){
     MathJax.startup.promise = MathJax.startup.promise
       .then(()=>{ if(MathJax.typesetClear) MathJax.typesetClear([el]); return MathJax.typesetPromise([el]); })
+      .then(()=>fitMath(el))
       .catch(()=>{});
   } else if(tries<240){ setTimeout(()=>typeset(el,tries+1),250); }
 }
+/* a formula wider than its box gets its own sideways-scrolling line instead of widening the page */
+function fitMath(el){
+  if(!el) return;
+  el.querySelectorAll('mjx-container:not([display="true"])').forEach(m=>{
+    m.classList.remove('mj-wide');
+    const box=m.parentElement; if(!box) return;
+    if(m.getBoundingClientRect().width > box.getBoundingClientRect().width + 1) m.classList.add('mj-wide');
+  });
+}
+let fitT=null;
+window.addEventListener('resize',()=>{ clearTimeout(fitT); fitT=setTimeout(()=>document.querySelectorAll('.screen.active').forEach(fitMath),200); });
 function beforeUnload(e){e.preventDefault();e.returnValue='';return '';}
 
 /* ---------- Supabase login (same accounts as the Doubt Portal) ---------- */

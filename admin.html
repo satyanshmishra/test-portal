@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin — Satyansh Sir's Test Papers</title>
-<link rel="stylesheet" href="assets/app.css?v=26120402">
-<link rel="stylesheet" href="assets/dark.css?v=26120402">
+<link rel="stylesheet" href="assets/app.css?v=26120408">
+<link rel="stylesheet" href="assets/dark.css?v=26120408">
 <meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111804"></script>
 <script src="config.js?v=26120402"></script>
@@ -63,6 +63,20 @@ window.MathJax = {
 .uq .wn{color:#99620a;font-size:12.5px;font-weight:600}.uq .okk{color:#1d7a45;font-size:12.5px;font-weight:600}
 .uq .st-err{color:var(--danger);font-weight:600;font-size:12.5px}
 .uq-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.paste-box{margin-top:10px}.paste-box summary{cursor:pointer;color:var(--brand);font-weight:600}
+.paste-box textarea{width:100%;margin-top:8px;font-family:Consolas,monospace;font-size:13px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.fx-fw{position:relative}.fx-fw .fx-f{width:100%;padding-right:88px}
+.fx-act{position:absolute;top:50%;right:10px;transform:translateY(-50%);display:flex;gap:4px}
+.fx-act .btn{padding:5px 8px;font-size:14px}
+.fx-f.drop-on{border:2px dashed var(--fold);background:var(--brand-lt)}
+.dh{display:inline-block;cursor:grab;touch-action:none;user-select:none;font-size:18px;line-height:1;padding:4px 6px;margin-right:2px;border-radius:6px;color:var(--muted)}
+.dh:hover{background:var(--brand-lt);color:var(--brand)}
+tr.dragging{opacity:.85;outline:2px dashed var(--fold);background:var(--brand-lt)}
+body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none}
+.dlg-back{position:fixed;inset:0;background:rgba(10,18,35,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px}
+.dlg-back[hidden]{display:none}
+.dlg{max-width:440px;width:100%;padding:22px}.dlg h3{margin:0;font-size:18px}
+.dlg-btns{display:flex;flex-direction:column;gap:8px}.dlg-btns .btn{width:100%;white-space:normal}
 .mv{padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);max-width:170px}
 </style>
 </head>
@@ -96,9 +110,9 @@ window.MathJax = {
     <div class="topbar-in">
       <div class="tb-left brandline"><img class="brand-logo" src="assets/logo.png" alt=""><div><div class="t1">Admin Panel</div><div class="t2 js-brand"></div></div></div>
       <div class="user-box">
-        <a class="btn small onbrand" id="sheetLink" href="#" target="_blank" rel="noopener" style="text-decoration:none">📊 Open Google Sheet</a>
-        <a class="btn small onbrand" href="./" target="_blank" rel="noopener" style="text-decoration:none">Student Site ↗</a>
-        <button class="btn small onbrand" id="aLogout" type="button">Logout</button>
+        <a class="btn small onbrand ib" id="sheetLink" href="#" target="_blank" rel="noopener" style="text-decoration:none" title="Open Google Sheet" aria-label="Open Google Sheet">📊<span class="bt"> Open Google Sheet</span></a>
+        <a class="btn small onbrand ib" href="./" target="_blank" rel="noopener" style="text-decoration:none" title="Student Site" aria-label="Student Site"><svg class="bi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg><span class="bt"> Student Site</span></a>
+        <button class="btn small onbrand ib" id="aLogout" type="button" title="Logout" aria-label="Logout"><svg class="bi" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="bt"> Logout</span></button>
       </div>
     </div>
   </header>
@@ -122,6 +136,10 @@ window.MathJax = {
           <div class="up-top"><b id="upTitle">Upload into this folder</b><button type="button" class="btn xs light" id="upClose">✕ Close</button></div>
           <label class="drop" id="upDrop"><input type="file" id="upFiles" accept=".json,application/json" multiple hidden>
             <b>Click to choose .json files</b> or drag them here — you can choose many at once</label>
+          <details class="paste-box" id="upPasteBox"><summary>…or paste the JSON text</summary>
+            <textarea id="upPaste" rows="6" placeholder='Paste one paper here: { "settings": {...}, "questions": [...] }'></textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn small" type="button" id="upPasteAdd">＋ Add to the list</button>
+            <span class="hint" style="margin:0;align-self:center">Paste, add, then paste the next one — each goes into the list below.</span></div></details>
           <div id="upQueue"></div>
         </div>
         <div id="fxBody"><p class="hint">Loading…</p></div>
@@ -185,6 +203,8 @@ window.MathJax = {
 
 <div class="overlay" id="overlay"><div class="spinner"></div><div id="overlayMsg">Working…</div></div>
 <div class="toast" id="toast"></div>
+<div class="dlg-back" id="dlg" hidden><div class="dlg card" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <h3 id="dlgT"></h3><p id="dlgP" class="hint" style="margin:6px 0 16px"></p><div class="dlg-btns" id="dlgB"></div></div></div>
 
 <script>
 const CFG=window.APP_CONFIG||{}, API=(CFG.API_URL||'').trim(), BRAND=CFG.HEADING||"Satyansh Sir's Test Papers";
@@ -291,17 +311,18 @@ function renderFx(){
   $('fxHint').textContent = g ? `Sub-folder of ${f.title}. Uploads here go into this sub-folder.`
     : (c==='topic' ? 'Papers kept directly here (not in a sub-folder) appear to students inside "Topic-wise Tests Level Up".'
        : (sheet ? 'Practice sheets (tap an option, check instantly). Tick "Timed test" while uploading to keep a normal timed test here instead.' : 'Uploads here go straight into this folder.'));
-  $('fxBtns').innerHTML = (g?'':`<button type="button" class="btn small light" id="newFolderBtn">＋ New sub-folder</button>`)
+  $('fxBtns').innerHTML = (g?`<button type="button" class="btn small light" data-frename="${esc(g)}">✏️ Rename folder</button><button type="button" class="btn small light" data-fdel="${esc(g)}">🗑 Delete folder</button>`:`<button type="button" class="btn small light" id="newFolderBtn">＋ New sub-folder</button>`)
     + `<button type="button" class="btn small" id="upOpenBtn">⬆ Upload ${sheet?'sheets':'papers'} here</button>`;
   let h='';
   if(!g){
     const gs=groupsOf(c);
     if(gs.length) h+=`<div class="fx-sub">Sub-folders</div><div class="fx-grid">`+gs.map(x=>{ const n=papersAt(c,x).length;
-      return `<button type="button" class="fx-f${n?'':' new'}" data-at="${esc(c)}" data-g="${esc(x)}">${FSVG}<span><b>${esc(x)}</b><small>${n?`${n} ${unit}${n>1?'s':''}`:'Empty — open it and upload'}</small></span></button>`; }).join('')+'</div>';
+      return `<div class="fx-fw"><button type="button" class="fx-f${n?'':' new'}" data-at="${esc(c)}" data-g="${esc(x)}">${FSVG}<span><b>${esc(x)}</b><small>${n?`${n} ${unit}${n>1?'s':''}`:'Empty — open it and upload'}</small></span></button>
+        <span class="fx-act"><button type="button" class="btn xs light" data-frename="${esc(x)}" title="Rename sub-folder" aria-label="Rename ${esc(x)}">✏️</button><button type="button" class="btn xs light" data-fdel="${esc(x)}" title="Delete sub-folder" aria-label="Delete ${esc(x)}">🗑</button></span></div>`; }).join('')+'</div>';
   }
   const list=papersAt(c,g).slice().sort((a,b)=>(a.order||0)-(b.order||0));
   h+=`<div class="fx-sub">${g?'In this sub-folder':(c==='topic'?'Papers kept directly here (Level Up)':'Papers kept directly here')}</div>`;
-  h+= list.length ? paperTable(list) : `<div class="empty" style="padding:22px">No ${unit}s here yet. Use <b>⬆ Upload ${sheet?'sheets':'papers'} here</b>.</div>`;
+  h+= list.length ? '<p class="hint" style="margin:0 0 8px">Tip: hold <b>⠿</b> and drag a paper up/down to change its order, or drop it on a folder card to move it there.</p>'+paperTable(list) : `<div class="empty" style="padding:22px">No ${unit}s here yet. Use <b>⬆ Upload ${sheet?'sheets':'papers'} here</b>.</div>`;
   $('fxBody').innerHTML=h;
 }
 function moveOpts(p){
@@ -312,8 +333,8 @@ function moveOpts(p){
   return `<select class="mv" data-move="${esc(p.id)}">${o}</select>`;
 }
 function paperTable(list){
-  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th class="l">Name</th><th>Subject</th><th>Qs</th><th>Time</th><th>Marks</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody>${
-    list.map((p,k)=>`<tr><td>${k+1}</td><td class="l"><b>${esc(splitName(p.name).t)}</b><br><span style="font-size:12px;color:var(--muted)">${esc(p.exam||'')} · ID ${esc(p.id)} · updated ${esc(p.updated||'')}</span></td>
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th class="l">Name</th><th>Subject</th><th>Qs</th><th>Time</th><th>Marks</th><th>Status</th><th>Order</th><th>Actions</th></tr></thead><tbody class="dnd">${
+    list.map((p,k)=>`<tr data-id="${esc(p.id)}"><td><span class="dh" title="Drag to reorder, or drop on a folder to move" aria-label="Drag">⠿</span> ${k+1}</td><td class="l"><b>${esc(splitName(p.name).t)}</b><br><span style="font-size:12px;color:var(--muted)">${esc(p.exam||'')} · ID ${esc(p.id)} · updated ${esc(p.updated||'')}</span></td>
       <td style="font-size:13px">${esc(p.subject||'—')}</td><td>${p.questions}</td><td>${p.durationMin} min</td><td>${p.maxMarks}</td>
       <td><span class="st ${p.active?'st-on':'st-off'}">${p.active?'Visible':'Hidden'}</span></td>
       <td><div class="actions"><button class="btn xs light" data-up="${esc(p.id)}" ${k===0?'disabled':''}>▲</button><button class="btn xs light" data-down="${esc(p.id)}" ${k===list.length-1?'disabled':''}>▼</button></div></td>
@@ -365,6 +386,111 @@ $('pPapers').addEventListener('click',async e=>{
   busy(false);
 });
 
+/* ---------- rename / delete a sub-folder ---------- */
+function ask(title, text, buttons){   // buttons: [{label, cls, val}] → resolves with val (null = closed)
+  return new Promise(res=>{
+    $('dlgT').textContent=title; $('dlgP').textContent=text;
+    $('dlgB').innerHTML=buttons.map((b,i)=>`<button type="button" class="btn ${b.cls||''}" data-i="${i}">${esc(b.label)}</button>`).join('');
+    const done=v=>{ $('dlg').hidden=true; $('dlgB').onclick=null; $('dlg').onclick=null; res(v); };
+    $('dlgB').onclick=e=>{ const k=e.target.closest('[data-i]'); if(k) done(buttons[+k.dataset.i].val); };
+    $('dlg').onclick=e=>{ if(e.target===$('dlg')) done(null); };
+    $('dlg').hidden=false; const f=$('dlgB').querySelector('button'); if(f) f.focus();
+  });
+}
+async function renamePapers(list, nameOf, msg){
+  let k=0;
+  for(const p of list){ k++; busy(true,`${msg} ${k} / ${list.length}…`);
+    const r=await admin('getPaper',{id:p.id}); const d=r.paper;
+    d.settings=Object.assign({},d.settings||{},{paperName:nameOf(p),category:p.category||'topic'});
+    await admin('savePaper',{paper:{settings:d.settings,sections:d.sections,instructions:d.instructions||[],questions:d.questions},id:p.id}); }
+}
+async function renameFolder(c, g){
+  const n=(prompt(`New name for the sub-folder "${g}":`, g)||'').replace(/\|/g,'-').trim();
+  if(!n || n===g) return;
+  if(groupsOf(c).some(x=>x.toLowerCase()===n.toLowerCase() && x!==g)){ toast('A sub-folder with this name is already there.'); return; }
+  const list=papersAt(c,g);
+  try{
+    if(list.length) await renamePapers(list, p=>n+' | '+splitName(p.name).t, 'Renaming');
+    const nf=newF(); if(nf[c]) nf[c]=nf[c].map(x=>x===g?n:x); saveNewF(nf);
+    toast(`Renamed to "${n}" ✓`);
+    if(AV.group===g) AV.group=n;
+  }catch(err){ toast('Error: '+err.message,6000); }
+  busy(false); await loadPapers();
+}
+async function deleteFolder(c, g){
+  const list=papersAt(c,g), main=folderLabel(c);
+  if(!list.length){
+    const ok=await ask(`Delete sub-folder "${g}"?`, 'It is empty.', [{label:'Delete',cls:'red',val:'del'},{label:'Cancel',cls:'light',val:null}]);
+    if(!ok) return;
+    const nf=newF(); if(nf[c]) nf[c]=nf[c].filter(x=>x!==g); saveNewF(nf);
+    toast('Sub-folder deleted'); if(AV.group===g) AV.group=null; renderFx(); return;
+  }
+  const v=await ask(`Delete sub-folder "${g}"?`, `It has ${list.length} paper${list.length>1?'s':''}. What should happen to them?`,
+    [{label:`Keep the papers — move them to "${main}"`,cls:'',val:'move'},{label:`Delete the folder AND its ${list.length} paper${list.length>1?'s':''}`,cls:'red',val:'all'},{label:'Cancel',cls:'light',val:null}]);
+  if(!v) return;
+  if(v==='all' && !confirm(`Really delete all ${list.length} papers in "${g}"?\n\nResults already submitted are kept.`)) return;
+  try{
+    if(v==='move') await renamePapers(list, p=>splitName(p.name).t, 'Moving');
+    else { let k=0; for(const p of list){ k++; busy(true,`Deleting ${k} / ${list.length}…`); await admin('deletePaper',{id:p.id}); } }
+    toast(v==='move'?`Folder deleted — its papers are now in "${main}"`:'Folder and its papers deleted');
+    if(AV.group===g) AV.group=null;
+  }catch(err){ toast('Error: '+err.message,6000); }
+  busy(false); await loadPapers();
+}
+$('pPapers').addEventListener('click',e=>{
+  const r=e.target.closest('[data-frename]'); if(r){ e.stopPropagation(); renameFolder(AV.cat, r.dataset.frename); return; }
+  const d=e.target.closest('[data-fdel]'); if(d){ e.stopPropagation(); deleteFolder(AV.cat, d.dataset.fdel); }
+}, true);
+
+/* ---------- drag & drop: reorder papers, or drop one on a folder card to move it ---------- */
+async function saveFolderOrder(ids){
+  const all=PAPERS.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  const set=new Set(ids), slots=[]; all.forEach((p,i)=>{ if(set.has(p.id)) slots.push(i); });
+  const byId=Object.fromEntries(PAPERS.map(p=>[p.id,p]));
+  ids.forEach((id,k)=>{ all[slots[k]]=byId[id]; });
+  busy(true,'Saving order…');
+  try{ for(let i=0;i<all.length;i++) if(all[i].order!==i+1) await admin('setOrder',{id:all[i].id,order:i+1}); toast('Order saved ✓'); }
+  catch(err){ toast('Error: '+err.message,5000); }
+  busy(false); await loadPapers();
+}
+let DRAG=null;
+$('pPapers').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('.dh'); if(!h) return;
+  const tr=h.closest('tr'), tb=tr.parentElement;
+  e.preventDefault();
+  DRAG={tr, tb, id:tr.dataset.id, before:[...tb.children].map(r=>r.dataset.id), over:null, y:e.clientY};
+  tr.classList.add('dragging'); document.body.classList.add('dnd-on');
+  try{ h.setPointerCapture(e.pointerId); }catch(_){}
+});
+document.addEventListener('pointermove',e=>{
+  if(!DRAG) return;
+  e.preventDefault();
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  document.querySelectorAll('.fx-f.drop-on').forEach(x=>x.classList.remove('drop-on'));
+  const f=el && el.closest('.fx-f[data-at]');
+  DRAG.over=null;
+  if(f && !(f.dataset.at===AV.cat && (f.dataset.g||'')===(AV.group||''))){ f.classList.add('drop-on'); DRAG.over=f; }
+  else{
+    const row=el && el.closest('tr[data-id]');
+    if(row && row!==DRAG.tr && row.parentElement===DRAG.tb){
+      const r=row.getBoundingClientRect();
+      DRAG.tb.insertBefore(DRAG.tr, e.clientY < r.top+r.height/2 ? row : row.nextSibling);
+    }
+  }
+  if(e.clientY<60) window.scrollBy(0,-14); else if(e.clientY>innerHeight-60) window.scrollBy(0,14);
+},{passive:false});
+function endDrag(){
+  if(!DRAG) return;
+  const d=DRAG; DRAG=null;
+  d.tr.classList.remove('dragging'); document.body.classList.remove('dnd-on');
+  document.querySelectorAll('.fx-f.drop-on').forEach(x=>x.classList.remove('drop-on'));
+  if(d.over){ const p=PAPERS.find(x=>x.id===d.id); renderFx(); movePaper(d.id, d.over.dataset.at+'|'+(d.over.dataset.g||'')); return; }
+  const now=[...d.tb.children].map(r=>r.dataset.id);
+  if(now.join()!==d.before.join()) saveFolderOrder(now);
+}
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',endDrag);
+
 /* ---------- upload many .json files into the open folder ---------- */
 let UPQ=[], REVIEW=null;   // REVIEW = index in UPQ being checked in the full form
 function openUpload(){
@@ -379,6 +505,12 @@ const upDrop=$('upDrop');
 ['dragover','dragenter'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.add('over');}));
 ['dragleave','drop'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.remove('over');}));
 upDrop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('upPasteAdd').addEventListener('click',()=>{
+  const t=$('upPaste').value.trim(); if(!t){ toast('Paste the JSON first.'); return; }
+  const it=makeItem(t, 'Pasted JSON '+(UPQ.filter(x=>/^Pasted/.test(x.file)).length+1));
+  UPQ.push(it); renderQueue();
+  if(it.status==='bad') toast('✕ '+it.err,4500); else { $('upPaste').value=''; toast('Added to the list ✓ — paste the next one, or press Upload'); }
+});
 function addFiles(files){
   [...files].forEach(f=>{ const rd=new FileReader(); rd.onload=()=>{ UPQ.push(makeItem(rd.result, f.name)); renderQueue(); }; rd.readAsText(f,'utf-8'); });
 }

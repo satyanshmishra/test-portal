@@ -340,6 +340,7 @@ function gsQHTML(q, i){
     <div class="q-text">${q.q}</div>
     ${body}
     <div class="sq-fb" aria-live="polite"></div>
+    <div class="sq-clearrow"><button type="button" class="btn light small sq-clear" hidden>✕ Clear Response</button></div>
     ${now ? `<div class="sq-actions"><span class="grow"></span><button type="button" class="btn ghost small sq-solbtn" hidden aria-expanded="false">📘 View Solution</button></div>
     <div class="sq-sol"><div class="sq-sol-in"><div class="sq-sol-box"><h4>Solution</h4><div class="st">${q.sol || '<i>Solution not provided.</i>'}</div><p class="sq-ansline">Answer: <b>${esc(gsAnsText(q))}</b></p></div></div></div>` : ''}
   </article>`;
@@ -396,7 +397,8 @@ function gsPaintQ(i){
     const ms = el.querySelector('.sq-multi'); if(ms) ms.hidden = locked;
   }
   el.querySelector('.sq-fb').innerHTML = locked ? (ok ? '<span class="fb-ok">🎉 Correct!</span>' : `<span class="fb-bad">✘ Not correct. Answer: <b>${esc(gsAnsText(q))}</b></span>`)
-    : has ? '<span class="fb-sv">✓ Answer saved — you can change it until you submit.</span>' : '';
+    : has ? '<span class="fb-sv">✓ Answer saved — you can change it until you submit' + (q.type === 'mcq' || q.type === 'tf' ? ' (tap it again to remove it)' : '') + '.</span>' : '';
+  gsPaintClear(i);
   el.querySelector('.sq-badge').innerHTML = locked ? (ok ? '<span class="sb-ok">✓ Correct</span>' : '<span class="sb-bad">✗ Wrong</span>') : has ? '<span class="sb-sv">● Answered</span>' : '';
   const sb = el.querySelector('.sq-solbtn'); if(sb) sb.hidden = !locked;
   gsPaintQTime(i);
@@ -494,6 +496,27 @@ setInterval(() => {
 }, 250);
 
 /* ---------------- answering ---------------- */
+/* "Clear Response": shown while an answer (or a half-made multi-select) can still be changed.
+   With "answers shown immediately" a checked answer stays — it has already been revealed. */
+function gsPaintClear(i){
+  const el = $('gq' + i); if(!el || !GS) return;
+  const btn = el.querySelector('.sq-clear'); if(!btn) return;
+  const q = GS.Q[i], r = GS.me.ans[i], a = r ? r.a : null, has = a !== null && a !== undefined && a !== '';
+  const locked = GS.st.settings.reveal === 'now' && has;
+  const pending = q.type === 'multi' && (GS.sel[i] || []).length > 0;
+  btn.hidden = GS.me.done || locked || !(has || pending);
+}
+function gsClear(i){
+  if(!GS || GS.me.done) return;
+  const q = GS.Q[i], r = GS.me.ans[i], has = r && r.a !== null && r.a !== undefined && r.a !== '';
+  if(GS.st.settings.reveal === 'now' && has) return;
+  delete GS.me.ans[i]; delete GS.sel[i];
+  const el = $('gq' + i);
+  if(el && q.type === 'num'){ const inp = el.querySelector('.sq-in'); if(inp) inp.value = ''; }
+  if(el){ el.querySelectorAll('.opt.sel').forEach(b => b.classList.remove('sel')); }
+  gsSaveMe(); gsPaintQ(i); gsPaintStat(); gsPush();
+  if(el) el.querySelector('.sq-fb').innerHTML = '<span class="fb-sv">Response cleared.</span>';
+}
 function gsAnswer(i, a, x, y){
   if(!GS || GS.me.done || gsNow() < new Date(GS.st.started_at).getTime()) return;
   const q = GS.Q[i], now = GS.st.settings.reveal === 'now', r = GS.me.ans[i];
@@ -647,8 +670,11 @@ $('group').addEventListener('click', async e => {
     if(q.type === 'multi'){
       const cur = GS.sel[i] || (GS.me.ans[i] && Array.isArray(GS.me.ans[i].a) ? GS.me.ans[i].a.slice() : []), j = cur.indexOf(k);
       if(j >= 0) cur.splice(j, 1); else cur.push(k);
-      GS.sel[i] = cur; opt.classList.toggle('sel', j < 0); card.querySelector('.sq-fb').innerHTML = ''; return;
+      GS.sel[i] = cur; opt.classList.toggle('sel', j < 0); card.querySelector('.sq-fb').innerHTML = ''; gsPaintClear(i); return;
     }
+    /* tapping the chosen option again removes the answer (only while it can still be changed) */
+    const cur = GS.me.ans[i];
+    if(GS.st.settings.reveal !== 'now' && cur && cur.a !== null && cur.a !== '' && Number(cur.a) === k) return gsClear(i);
     const r = opt.getBoundingClientRect(); return gsAnswer(i, k, e.clientX || r.left + 24, e.clientY || r.top + r.height / 2);
   }
   if(t.closest('.gs-msave')){
@@ -657,6 +683,7 @@ $('group').addEventListener('click', async e => {
     const r = t.closest('.gs-msave').getBoundingClientRect(); return gsAnswer(i, S, r.left + r.width / 2, r.top + r.height / 2);
   }
   if(t.closest('.sq-check')) return gsCheckNum(i, card);
+  if(t.closest('.sq-clear')) return gsClear(i);
   const sb = t.closest('.sq-solbtn');
   if(sb){ const open = !card.classList.contains('sol-open'); card.classList.toggle('sol-open', open); sb.innerHTML = open ? '📕 Hide Solution' : '📘 View Solution'; if(open) typeset(card.querySelector('.sq-sol')); }
 });

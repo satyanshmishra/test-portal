@@ -881,3 +881,7 @@ mjx-container.mj-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hi
   #aDash .user-box .btn.ib{flex:none!important;width:42px;height:42px;padding:0!important;font-size:18px;border-radius:10px}
   #aDash .user-box{gap:8px}
 }
+
+/* group study: Clear Response */
+.sq-clearrow{display:flex;justify-content:flex-end;margin-top:6px}
+.sq-clearrow:has(.sq-clear[hidden]){display:none}

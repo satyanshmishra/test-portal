@@ -10,7 +10,7 @@
   "match": 28,
   "num": 211
  },
- "version": "97aff4e1b3",
+ "version": "8c78ae9101",
  "total": 1896,
  "years": [
   1978,
@@ -69,7 +69,7 @@
    "title": "Functions",
    "file": "01_functions.json",
    "n": 70,
-   "nMrq": 0,
+   "nMrq": 58,
    "subs": [
     {
      "id": "1.1",
@@ -92,14 +92,39 @@
      "n": 18
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "FA",
+     "title": "Domain and range of a function",
+     "n": 13,
+     "times": 13
+    },
+    {
+     "id": "FB",
+     "title": "Composite and inverse functions",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "FC",
+     "title": "Types of functions; counting functions, relations and subsets",
+     "n": 16,
+     "times": 16
+    },
+    {
+     "id": "FD",
+     "title": "Functional equations, periodic and even–odd functions",
+     "n": 12,
+     "times": 12
+    }
+   ]
   },
   {
    "id": "2",
    "title": "Equations and Inequations",
    "file": "02_equations_and_inequations.json",
    "n": 102,
-   "nMrq": 0,
+   "nMrq": 91,
    "subs": [
     {
      "id": "2.1",
@@ -122,14 +147,45 @@
      "n": 23
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "QA",
+     "title": "Roots and coefficients: symmetric functions, transformed equations and common roots",
+     "n": 27,
+     "times": 27
+    },
+    {
+     "id": "QB",
+     "title": "Nature and location of roots, sign of a quadratic",
+     "n": 22,
+     "times": 22
+    },
+    {
+     "id": "QD",
+     "title": "Number of real solutions: modulus, radical, log and exponential equations",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "QE",
+     "title": "Inequalities: AM–GM and rational/modulus inequalities",
+     "n": 19,
+     "times": 19
+    },
+    {
+     "id": "QF",
+     "title": "Systems of linear equations",
+     "n": 8,
+     "times": 8
+    }
+   ]
   },
   {
    "id": "3",
    "title": "Complex Numbers",
    "file": "03_complex_numbers.json",
    "n": 104,
-   "nMrq": 0,
+   "nMrq": 99,
    "subs": [
     {
      "id": "3.1",
@@ -147,14 +203,39 @@
      "n": 41
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "ZA",
+     "title": "Algebra of complex numbers: powers of i, real/imaginary parts and conjugates",
+     "n": 20,
+     "times": 20
+    },
+    {
+     "id": "ZB",
+     "title": "Cube roots and n-th roots of unity",
+     "n": 21,
+     "times": 21
+    },
+    {
+     "id": "ZC",
+     "title": "Modulus and argument: properties, inequalities and max–min",
+     "n": 18,
+     "times": 18
+    },
+    {
+     "id": "ZD",
+     "title": "Geometry of the Argand plane: loci, regions, triangles and rotation",
+     "n": 40,
+     "times": 40
+    }
+   ]
   },
   {
    "id": "4",
    "title": "Sequence and Series",
    "file": "04_sequence_and_series.json",
    "n": 78,
-   "nMrq": 0,
+   "nMrq": 74,
    "subs": [
     {
      "id": "4.1",
@@ -177,14 +258,45 @@
      "n": 8
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "SA",
+     "title": "Arithmetic progression: terms, sums and properties",
+     "n": 29,
+     "times": 29
+    },
+    {
+     "id": "SB",
+     "title": "Geometric progression and infinite G.P.",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "SC",
+     "title": "A.M., G.M., H.M. and harmonic progression",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "SD",
+     "title": "AM–GM inequality and minimum values",
+     "n": 8,
+     "times": 8
+    },
+    {
+     "id": "SE",
+     "title": "Special series: sums of powers, alternating and arithmetico-geometric",
+     "n": 6,
+     "times": 6
+    }
+   ]
   },
   {
    "id": "5",
    "title": "Binomial Theorem",
    "file": "05_binomial_theorem.json",
    "n": 34,
-   "nMrq": 0,
+   "nMrq": 31,
    "subs": [
     {
      "id": "5.1",
@@ -202,14 +314,27 @@
      "n": 3
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "BA",
+     "title": "General term and coefficient of a given power",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "BB",
+     "title": "Binomial coefficients: identities and sums",
+     "n": 16,
+     "times": 16
+    }
+   ]
   },
   {
    "id": "6",
    "title": "Permutations and Combinations",
    "file": "06_permutations_and_combinations.json",
    "n": 62,
-   "nMrq": 0,
+   "nMrq": 51,
    "subs": [
     {
      "id": "6.1",
@@ -232,14 +357,45 @@
      "n": 21
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "PA",
+     "title": "Arrangements of letters and digits: words, numbers and rank",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "PB",
+     "title": "Selections, committees and nCr identities",
+     "n": 13,
+     "times": 13
+    },
+    {
+     "id": "PC",
+     "title": "Distribution, grouping and derangements",
+     "n": 9,
+     "times": 9
+    },
+    {
+     "id": "PD",
+     "title": "Seating and restricted arrangements",
+     "n": 5,
+     "times": 5
+    },
+    {
+     "id": "PE",
+     "title": "Counting sets, divisors and geometric figures",
+     "n": 10,
+     "times": 10
+    }
+   ]
   },
   {
    "id": "7",
    "title": "Probability",
    "file": "07_probability.json",
    "n": 140,
-   "nMrq": 0,
+   "nMrq": 138,
    "subs": [
     {
      "id": "7.1",
@@ -262,14 +418,45 @@
      "n": 24
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "RA",
+     "title": "Algebra of events, conditional probability and independence",
+     "n": 33,
+     "times": 33
+    },
+    {
+     "id": "RB",
+     "title": "Classical probability by counting",
+     "n": 44,
+     "times": 44
+    },
+    {
+     "id": "RC",
+     "title": "Total probability and Bayes' theorem",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "RD",
+     "title": "Binomial distribution and repeated independent trials",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "RE",
+     "title": "Games and trials repeated until an event",
+     "n": 14,
+     "times": 14
+    }
+   ]
   },
   {
    "id": "8",
    "title": "Matrices and Determinants",
    "file": "08_matrices_and_determinants.json",
    "n": 106,
-   "nMrq": 0,
+   "nMrq": 106,
    "subs": [
     {
      "id": "8.1",
@@ -292,14 +479,45 @@
      "n": 25
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "MA",
+     "title": "Evaluating determinants, their properties and determinant equations",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "MB",
+     "title": "Systems of linear equations: consistency and solutions",
+     "n": 16,
+     "times": 16
+    },
+    {
+     "id": "MC",
+     "title": "Matrix algebra: powers, inverse, adjoint and determinant of products",
+     "n": 34,
+     "times": 34
+    },
+    {
+     "id": "MD",
+     "title": "Symmetric, skew-symmetric and commuting matrices",
+     "n": 7,
+     "times": 7
+    },
+    {
+     "id": "ME",
+     "title": "Counting matrices and determinants with given entries",
+     "n": 19,
+     "times": 19
+    }
+   ]
   },
   {
    "id": "9",
    "title": "Logarithms",
    "file": "09_logarithms.json",
    "n": 11,
-   "nMrq": 0,
+   "nMrq": 10,
    "subs": [
     {
      "id": "9.1",
@@ -312,14 +530,21 @@
      "n": 6
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "GA",
+     "title": "Laws of logarithms, log equations and inequalities",
+     "n": 10,
+     "times": 10
+    }
+   ]
   },
   {
    "id": "10",
    "title": "Trigonometric Ratios and Identities",
    "file": "10_trigonometric_ratios_and_identities.json",
    "n": 43,
-   "nMrq": 0,
+   "nMrq": 34,
    "subs": [
     {
      "id": "10.1",
@@ -337,14 +562,33 @@
      "n": 12
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "TA",
+     "title": "Trigonometric identities and exact values",
+     "n": 23,
+     "times": 23
+    },
+    {
+     "id": "TB",
+     "title": "Maximum, minimum and range of trigonometric expressions",
+     "n": 7,
+     "times": 7
+    },
+    {
+     "id": "TC",
+     "title": "Telescoping sums of trigonometric terms",
+     "n": 4,
+     "times": 4
+    }
+   ]
   },
   {
    "id": "11",
    "title": "Trigonometric Equations",
    "file": "11_trigonometric_equations.json",
    "n": 54,
-   "nMrq": 0,
+   "nMrq": 41,
    "subs": [
     {
      "id": "11.1",
@@ -362,14 +606,27 @@
      "n": 20
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "TE",
+     "title": "General solution and number of solutions of trigonometric equations",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "TF",
+     "title": "Trigonometric inequalities, maximum and minimum",
+     "n": 11,
+     "times": 11
+    }
+   ]
   },
   {
    "id": "12",
    "title": "Inverse Trigonometric Functions",
    "file": "12_inverse_trigonometric_functions.json",
    "n": 28,
-   "nMrq": 0,
+   "nMrq": 27,
    "subs": [
     {
      "id": "12.1",
@@ -387,14 +644,33 @@
      "n": 10
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "IA",
+     "title": "Principal values and simplification of inverse trigonometric expressions",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "IB",
+     "title": "Sums of inverse trigonometric series",
+     "n": 4,
+     "times": 4
+    },
+    {
+     "id": "IC",
+     "title": "Equations in inverse trigonometric functions",
+     "n": 8,
+     "times": 8
+    }
+   ]
   },
   {
    "id": "13",
    "title": "Limits, Continuity and Differentiability",
    "file": "13_limits_continuity_and_differentiability.json",
    "n": 144,
-   "nMrq": 0,
+   "nMrq": 143,
    "subs": [
     {
      "id": "13.1",
@@ -417,14 +693,39 @@
      "n": 23
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "LA",
+     "title": "Evaluating limits: standard limits, 1^∞ form and L'Hôpital",
+     "n": 44,
+     "times": 44
+    },
+    {
+     "id": "LB",
+     "title": "Continuity, including greatest integer functions",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "LC",
+     "title": "Differentiability of piecewise, modulus and max–min functions",
+     "n": 39,
+     "times": 39
+    },
+    {
+     "id": "LD",
+     "title": "Functional equations and properties of differentiable functions",
+     "n": 30,
+     "times": 30
+    }
+   ]
   },
   {
    "id": "14",
    "title": "Differentiation",
    "file": "14_differentiation.json",
    "n": 29,
-   "nMrq": 0,
+   "nMrq": 29,
    "subs": [
     {
      "id": "14.1",
@@ -442,14 +743,27 @@
      "n": 8
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "DA",
+     "title": "Chain rule, implicit, logarithmic and inverse-function derivatives",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "DB",
+     "title": "Derivatives under given conditions: first principle, determinants and functional relations",
+     "n": 14,
+     "times": 14
+    }
+   ]
   },
   {
    "id": "15",
    "title": "Indefinite Integrals",
    "file": "15_indefinite_integrals.json",
    "n": 27,
-   "nMrq": 0,
+   "nMrq": 22,
    "subs": [
     {
      "id": "15.1",
@@ -467,14 +781,27 @@
      "n": 8
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "IA",
+     "title": "Integration by substitution and standard forms",
+     "n": 18,
+     "times": 18
+    },
+    {
+     "id": "IB",
+     "title": "Integration by parts and e^x[f(x)+f'(x)]",
+     "n": 4,
+     "times": 4
+    }
+   ]
   },
   {
    "id": "16",
    "title": "Definite Integrals",
    "file": "16_definite_integrals.json",
    "n": 122,
-   "nMrq": 0,
+   "nMrq": 120,
    "subs": [
     {
      "id": "16.1",
@@ -497,14 +824,51 @@
      "n": 12
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "DA",
+     "title": "Properties of definite integrals: King's rule, even–odd and periodicity",
+     "n": 34,
+     "times": 34
+    },
+    {
+     "id": "DB",
+     "title": "Integrals of greatest integer, modulus and fractional-part functions",
+     "n": 13,
+     "times": 13
+    },
+    {
+     "id": "DC",
+     "title": "Leibniz rule and functions defined by integrals",
+     "n": 29,
+     "times": 29
+    },
+    {
+     "id": "DD",
+     "title": "Limit of a sum as a definite integral",
+     "n": 6,
+     "times": 6
+    },
+    {
+     "id": "DE",
+     "title": "Evaluation by substitution, parts and reduction formulae",
+     "n": 31,
+     "times": 31
+    },
+    {
+     "id": "DF",
+     "title": "Estimation and inequalities of integrals",
+     "n": 7,
+     "times": 7
+    }
+   ]
   },
   {
    "id": "17",
    "title": "Application of Calculus",
    "file": "17_application_of_calculus.json",
    "n": 190,
-   "nMrq": 0,
+   "nMrq": 164,
    "subs": [
     {
      "id": "17.1",
@@ -527,14 +891,51 @@
      "n": 58
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "AA",
+     "title": "Area bounded by curves",
+     "n": 43,
+     "times": 43
+    },
+    {
+     "id": "AB",
+     "title": "Tangents and normals",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "AC",
+     "title": "Monotonicity and inequalities",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "AD",
+     "title": "Maxima, minima and local extrema",
+     "n": 39,
+     "times": 39
+    },
+    {
+     "id": "AE",
+     "title": "Applied optimisation and shortest distance",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "AF",
+     "title": "Rolle's theorem, mean value theorem and number of roots",
+     "n": 23,
+     "times": 23
+    }
+   ]
   },
   {
    "id": "18",
    "title": "Differential Equations",
    "file": "18_differential_equations.json",
    "n": 47,
-   "nMrq": 0,
+   "nMrq": 46,
    "subs": [
     {
      "id": "18.1",
@@ -557,14 +958,39 @@
      "n": 7
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "EA",
+     "title": "Linear differential equations and integral equations",
+     "n": 19,
+     "times": 19
+    },
+    {
+     "id": "EB",
+     "title": "Variable separable and homogeneous equations",
+     "n": 11,
+     "times": 11
+    },
+    {
+     "id": "EC",
+     "title": "Formation of differential equations, order and degree",
+     "n": 8,
+     "times": 8
+    },
+    {
+     "id": "ED",
+     "title": "Curves from tangent and normal conditions",
+     "n": 8,
+     "times": 8
+    }
+   ]
   },
   {
    "id": "19",
    "title": "Points and Straight Lines",
    "file": "19_points_and_straight_lines.json",
    "n": 81,
-   "nMrq": 0,
+   "nMrq": 64,
    "subs": [
     {
      "id": "19.1",
@@ -587,14 +1013,51 @@
      "n": 7
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "XA",
+     "title": "Centres of a triangle and triangle properties",
+     "n": 12,
+     "times": 12
+    },
+    {
+     "id": "XB",
+     "title": "Locus of a point",
+     "n": 9,
+     "times": 9
+    },
+    {
+     "id": "XC",
+     "title": "Families of lines, concurrency and fixed points",
+     "n": 7,
+     "times": 7
+    },
+    {
+     "id": "XD",
+     "title": "Parallelogram, rectangle, rhombus and special triangles",
+     "n": 12,
+     "times": 12
+    },
+    {
+     "id": "XE",
+     "title": "Angle bisectors, angle between lines, reflection and distance",
+     "n": 12,
+     "times": 12
+    },
+    {
+     "id": "XF",
+     "title": "Area, collinearity and position of points",
+     "n": 12,
+     "times": 12
+    }
+   ]
   },
   {
    "id": "20",
    "title": "Circles",
    "file": "20_circles.json",
    "n": 113,
-   "nMrq": 0,
+   "nMrq": 94,
    "subs": [
     {
      "id": "20.1",
@@ -617,14 +1080,51 @@
      "n": 18
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "KA",
+     "title": "Equation of a circle from given conditions",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "KB",
+     "title": "Tangents, normals, pair of tangents and chord of contact",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "KC",
+     "title": "Two circles: intersection, orthogonality, families and common tangents",
+     "n": 20,
+     "times": 20
+    },
+    {
+     "id": "KD",
+     "title": "Chords and line–circle intersection",
+     "n": 9,
+     "times": 9
+    },
+    {
+     "id": "KE",
+     "title": "Locus problems on circles",
+     "n": 9,
+     "times": 9
+    },
+    {
+     "id": "KF",
+     "title": "Circles with triangles and polygons: inscribed and circumscribed",
+     "n": 22,
+     "times": 22
+    }
+   ]
   },
   {
    "id": "21",
    "title": "Parabola",
    "file": "21_parabola.json",
    "n": 57,
-   "nMrq": 0,
+   "nMrq": 44,
    "subs": [
     {
      "id": "21.1",
@@ -647,14 +1147,45 @@
      "n": 15
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "UA",
+     "title": "Tangents and common tangents of a parabola",
+     "n": 11,
+     "times": 11
+    },
+    {
+     "id": "UB",
+     "title": "Normals to a parabola",
+     "n": 11,
+     "times": 11
+    },
+    {
+     "id": "UC",
+     "title": "Focus, directrix, latus rectum and focal chords",
+     "n": 9,
+     "times": 9
+    },
+    {
+     "id": "UD",
+     "title": "Chords and parametric points of a parabola",
+     "n": 8,
+     "times": 8
+    },
+    {
+     "id": "UE",
+     "title": "Locus and images related to a parabola",
+     "n": 5,
+     "times": 5
+    }
+   ]
   },
   {
    "id": "22",
    "title": "Ellipse",
    "file": "22_ellipse.json",
    "n": 38,
-   "nMrq": 0,
+   "nMrq": 35,
    "subs": [
     {
      "id": "22.1",
@@ -672,14 +1203,33 @@
      "n": 11
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "VA",
+     "title": "Ellipse: eccentricity, foci, latus rectum and focal property",
+     "n": 12,
+     "times": 12
+    },
+    {
+     "id": "VB",
+     "title": "Ellipse: tangents and normals",
+     "n": 13,
+     "times": 13
+    },
+    {
+     "id": "VC",
+     "title": "Ellipse with circles, rectangles and common tangents",
+     "n": 10,
+     "times": 10
+    }
+   ]
   },
   {
    "id": "23",
    "title": "Hyperbola",
    "file": "23_hyperbola.json",
    "n": 30,
-   "nMrq": 0,
+   "nMrq": 23,
    "subs": [
     {
      "id": "23.1",
@@ -697,14 +1247,33 @@
      "n": 10
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "WA",
+     "title": "Hyperbola: eccentricity, foci and confocal conics",
+     "n": 11,
+     "times": 11
+    },
+    {
+     "id": "WB",
+     "title": "Hyperbola: tangents and normals",
+     "n": 8,
+     "times": 8
+    },
+    {
+     "id": "WC",
+     "title": "Hyperbola with circles",
+     "n": 4,
+     "times": 4
+    }
+   ]
   },
   {
    "id": "24",
    "title": "3D Geometry",
    "file": "24_three_dimensional_geometry.json",
    "n": 58,
-   "nMrq": 0,
+   "nMrq": 40,
    "subs": [
     {
      "id": "24.1",
@@ -727,14 +1296,33 @@
      "n": 12
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "YA",
+     "title": "Equation of a plane: through points, lines and line of intersection",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "YB",
+     "title": "Lines in space: intersection, shortest distance and angles",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "YC",
+     "title": "Image, foot of perpendicular and distance from a plane or line",
+     "n": 12,
+     "times": 12
+    }
+   ]
   },
   {
    "id": "25",
    "title": "Vectors",
    "file": "25_vectors.json",
    "n": 113,
-   "nMrq": 0,
+   "nMrq": 95,
    "subs": [
     {
      "id": "25.1",
@@ -757,14 +1345,45 @@
      "n": 15
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "VA",
+     "title": "Dot product: magnitudes, angles and projections",
+     "n": 20,
+     "times": 20
+    },
+    {
+     "id": "VB",
+     "title": "Cross product: perpendicular vectors, areas and vector equations",
+     "n": 19,
+     "times": 19
+    },
+    {
+     "id": "VC",
+     "title": "Scalar triple product: coplanarity and volume",
+     "n": 28,
+     "times": 28
+    },
+    {
+     "id": "VD",
+     "title": "Vector triple product",
+     "n": 7,
+     "times": 7
+    },
+    {
+     "id": "VE",
+     "title": "Position vectors and geometry: collinearity, section formula and polygons",
+     "n": 21,
+     "times": 21
+    }
+   ]
   },
   {
    "id": "26",
    "title": "Miscellaneous Questions",
    "file": "26_miscellaneous_questions.json",
    "n": 15,
-   "nMrq": 0,
+   "nMrq": 4,
    "subs": [
     {
      "id": "26.1",
@@ -777,7 +1396,14 @@
      "n": 9
     }
    ],
-   "mrq": []
+   "mrq": [
+    {
+     "id": "MA",
+     "title": "Matching questions on tangents and properties of conics",
+     "n": 4,
+     "times": 4
+    }
+   ]
   }
  ]
 }

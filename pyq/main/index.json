@@ -5,7 +5,7 @@
   "mcq": 4025,
   "num": 1128
  },
- "version": "cd018488a0",
+ "version": "053245a576",
  "total": 5153,
  "years": [
   2002,
@@ -843,7 +843,7 @@
    "title": "Two Dimensional Geometry",
    "file": "11_two_dimensional_geometry.json",
    "n": 736,
-   "nMrq": 69,
+   "nMrq": 689,
    "subs": [
     {
      "id": "11.1",
@@ -879,63 +879,171 @@
    "mrq": [
     {
      "id": "LA",
-     "title": "Triangle: vertices, centroid, incentre and orthocentre",
+     "title": "Centres of a triangle: centroid, orthocentre, incentre and circumcentre",
+     "n": 34,
+     "times": 34
+    },
+    {
+     "id": "LB",
+     "title": "Distance from a line, foot of perpendicular, image and reflection of light",
+     "n": 31,
+     "times": 31
+    },
+    {
+     "id": "LC",
+     "title": "Angle between lines, angle bisectors and rotation of a line",
+     "n": 18,
+     "times": 18
+    },
+    {
+     "id": "LD",
+     "title": "Locus of a point",
+     "n": 16,
+     "times": 16
+    },
+    {
+     "id": "LE",
+     "title": "Area of triangles and regions, collinearity and position of points",
+     "n": 21,
+     "times": 21
+    },
+    {
+     "id": "LF",
+     "title": "Equations of lines: intercepts, normal form, families and concurrency",
+     "n": 26,
+     "times": 26
+    },
+    {
+     "id": "LG",
+     "title": "Parallelogram, rhombus, square and special triangles",
+     "n": 21,
+     "times": 21
+    },
+    {
+     "id": "CA",
+     "title": "Circle: equation from centre, radius, touching axes and intercepts",
+     "n": 41,
+     "times": 41
+    },
+    {
+     "id": "CB",
+     "title": "Circle: tangents, normals, pair of tangents and chord of contact",
+     "n": 30,
+     "times": 30
+    },
+    {
+     "id": "CC",
+     "title": "Circle: chords and line–circle intersection",
+     "n": 34,
+     "times": 34
+    },
+    {
+     "id": "CD",
+     "title": "Two circles: touching, intersecting, common tangents and common chord",
+     "n": 35,
+     "times": 35
+    },
+    {
+     "id": "CE",
+     "title": "Circle: locus problems",
+     "n": 23,
+     "times": 23
+    },
+    {
+     "id": "CF",
+     "title": "Circle: image, position of a point or line, and max–min distance",
+     "n": 17,
+     "times": 17
+    },
+    {
+     "id": "PA",
+     "title": "Parabola: focal chord and latus rectum",
+     "n": 13,
+     "times": 13
+    },
+    {
+     "id": "PB",
+     "title": "Parabola: tangents and normals",
+     "n": 33,
+     "times": 33
+    },
+    {
+     "id": "PC",
+     "title": "Common tangents of a parabola with circles and other curves",
+     "n": 16,
+     "times": 16
+    },
+    {
+     "id": "PD",
+     "title": "Parabola: equation from focus, directrix and vertex",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "PE",
+     "title": "Parabola: locus and images",
+     "n": 21,
+     "times": 21
+    },
+    {
+     "id": "PF",
+     "title": "Parabola: chords and parametric points",
+     "n": 18,
+     "times": 18
+    },
+    {
+     "id": "PG",
+     "title": "Parabola: shortest distance and circles touching it",
+     "n": 14,
+     "times": 14
+    },
+    {
+     "id": "EA",
+     "title": "Ellipse: eccentricity, foci, latus rectum and directrix",
+     "n": 46,
+     "times": 46
+    },
+    {
+     "id": "EB",
+     "title": "Ellipse: tangents and normals",
+     "n": 26,
+     "times": 26
+    },
+    {
+     "id": "EC",
+     "title": "Ellipse: chords, mid-point chords and focal distances",
+     "n": 15,
+     "times": 15
+    },
+    {
+     "id": "ED",
+     "title": "Ellipse with circles and common tangents",
+     "n": 19,
+     "times": 19
+    },
+    {
+     "id": "EE",
+     "title": "Ellipse: locus problems",
      "n": 6,
      "times": 6
     },
     {
-     "id": "LB",
-     "title": "Straight lines: angle bisectors, distances, reflection and families",
-     "n": 8,
-     "times": 8
-    },
-    {
-     "id": "CA",
-     "title": "Circle: centre, radius, intercepts and relative position",
-     "n": 9,
-     "times": 9
-    },
-    {
-     "id": "CB",
-     "title": "Circle: chords, tangents and loci",
-     "n": 8,
-     "times": 8
-    },
-    {
-     "id": "PA",
-     "title": "Parabola: focal chords, chords and parametric points",
-     "n": 9,
-     "times": 9
-    },
-    {
-     "id": "PB",
-     "title": "Parabola: loci and images",
-     "n": 4,
-     "times": 4
-    },
-    {
-     "id": "EA",
-     "title": "Ellipse: eccentricity, foci and latus rectum",
-     "n": 8,
-     "times": 8
-    },
-    {
-     "id": "EB",
-     "title": "Ellipse with lines and points",
-     "n": 5,
-     "times": 5
-    },
-    {
      "id": "HA",
-     "title": "Hyperbola: eccentricity, foci and latus rectum",
-     "n": 9,
-     "times": 9
+     "title": "Hyperbola: eccentricity, foci, latus rectum and directrix",
+     "n": 58,
+     "times": 58
     },
     {
      "id": "HB",
-     "title": "Hyperbola with lines and chords",
-     "n": 3,
-     "times": 3
+     "title": "Hyperbola: tangents, normals and common tangents",
+     "n": 27,
+     "times": 27
+    },
+    {
+     "id": "HC",
+     "title": "Hyperbola: locus, chords and points on it",
+     "n": 15,
+     "times": 15
     }
    ]
   },

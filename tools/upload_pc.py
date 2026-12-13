@@ -9,7 +9,7 @@ Run it from inside the "Physics and Chemistry PYQs" folder:
 What it does
   Topic Wise Tests\\<Subject>\\Level 1..3\\JSON\\*.json
         -> folder "Topic-wise", sub-folder = chapter group, name "<Chapter group> | Test 1/2/3"
-  Full Syllabus Tests\\<Subject>\\Level 1..3\\JSON\\*.json
+  Full Syllabus Tests\\<Subject>\\Level 1..4\\JSON\\*.json
         -> folder "Full Syllabus", sub-folder "Tests 01-25" etc., name "Tests 01-25 | Full Syllabus Test 07"
   (Most Repeated Questions are not uploaded here: they live in the PYQ bank, folder
    IIT JEE PYQs Practice -> JEE Main -> Most Repeated, like Maths.)
@@ -31,7 +31,7 @@ def plan():
             for f in sorted(glob.glob(os.path.join(HERE, "Topic Wise Tests", subj, f"Level {lvl}", "JSON", "*.json"))):
                 ch = U.nice_chapter(os.path.splitext(os.path.basename(f))[0])
                 items.append((f, "topic", f"{ch} | Test {lvl}", subj))
-        for lvl in (1, 2, 3):
+        for lvl in (1, 2, 3, 4):
             for f in sorted(glob.glob(os.path.join(HERE, "Full Syllabus Tests", subj, f"Level {lvl}", "JSON", "*.json"))):
                 n = int(re.search(r"(\d+)\.json$", f).group(1)); a = (n - 1) // 25 * 25 + 1
                 items.append((f, "full", f"Tests {a:02d}-{a + 24:02d} | Full Syllabus Test {n:02d}", subj))

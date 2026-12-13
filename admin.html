@@ -318,7 +318,6 @@ function pyqPanelHTML(){
   const st=PYQ_ST, row=b=>{ const x=(st||[]).find(r=>r.bank===b[0]);
     return `<tr><td class="l"><b>${esc(b[1])}</b></td><td>${st===null?'…':x?`${x.files} files · ${(x.bytes/1048576).toFixed(1)} MB`:'<span class="st-err">not uploaded</span>'}</td>
       <td style="white-space:nowrap"><label class="btn xs">⬆ Upload files<input type="file" accept=".json,application/json" multiple hidden data-pyqup="${b[0]}"></label>
-      ${['main','adv'].includes(b[0])?` <button type="button" class="btn xs light" data-pyqcopy="${b[0]}" title="Copy the files that are on the site now (pyq/${b[0]}/)">Copy from site</button>`:''}
       ${x?` <button type="button" class="btn xs light" data-pyqdel="${b[0]}">🗑</button>`:''}</td></tr>`; };
   return `<div class="fx-sub" style="margin-top:22px">🎯 IIT JEE PYQs — question bank (students can open it only after login)</div>
     <p class="hint" style="margin:0 0 8px">Choose <b>all</b> files of one bank together: <code>index.json</code> and every <code>NN_&lt;topic&gt;.json</code>. Uploading again replaces the old files of that bank.</p>

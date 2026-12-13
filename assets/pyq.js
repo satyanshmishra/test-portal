@@ -8,10 +8,20 @@
    Questions open practice-sheet style: tap an option → green / red, try again, view solution.
    Progress is kept on this device per student (like Practice Sheets).
    ===================================================================== */
+/* one question bank per subject and exam; id = folder in pyq/ and the bank name in Supabase (pyq_files) */
 const PYQ_EXAMS = [
-  { id: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
-  { id: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' }
+  { id: 'main',      subj: 'Mathematics', kind: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
+  { id: 'adv',       subj: 'Mathematics', kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' },
+  { id: 'phy-main',  subj: 'Physics',     kind: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
+  { id: 'phy-adv',   subj: 'Physics',     kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' },
+  { id: 'chem-main', subj: 'Chemistry',   kind: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
+  { id: 'chem-adv',  subj: 'Chemistry',   kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' }
 ];
+const pyqSubj = () => (VIEW && VIEW.subj) || 'Mathematics';
+const pyqBanks = subj => PYQ_EXAMS.filter(x => x.subj === (subj || pyqSubj()));
+const pyqShort = subj => { const s = (typeof SUBJECTS !== 'undefined' ? SUBJECTS : []).find(x => x.name === subj); return (s && s.short) || subj; };
+/* "Physics · JEE Main" (Maths keeps the plain exam name, as before) */
+const pyqLabel = id => { const x = PYQ_EXAMS.find(e => e.id === id) || {}; return x.subj && x.subj !== 'Mathematics' ? x.subj + ' · ' + x.title : (x.title || ''); };
 const PYQ_TYPES = { mcq: 'Single Correct', multi: 'One or More Correct', num: 'Numerical Value', match: 'Match the Following', tf: 'True / False', fill: 'Fill in the Blank', sub: 'Subjective' };
 const PYQ_TYPE_ORDER = ['mcq', 'multi', 'num', 'match', 'tf', 'fill', 'sub'];
 const PYQ_SELF = { fill: 1, match: 1, sub: 1 };          // no auto-check: the answer is shown and the student marks it
@@ -31,23 +41,34 @@ const pyqStar = id => ((pyqProg()._star || {})[id]) || 0;
 const STAR_TXT = { 1: '★ 1 star', 2: '★★ 2 stars', 3: '★★★ 3 stars' };
 function starOk(f, id){ const S = f.stars || []; if(!S.length) return true; const r = pyqStar(id); return S.indexOf(r ? String(r) : '0') >= 0; }
 
+/* the bank is read from Supabase (table pyq_files: login only, backend/pyq_bank.sql);
+   while a bank is not there yet, the old static file pyq/<bank>/<file> is used */
+async function pyqFetch(exam, file, ver){
+  if(typeof SB !== 'undefined' && SB && typeof USER !== 'undefined' && USER){
+    try{
+      const r = await SB.from('pyq_files').select('part,data').eq('bank', exam).eq('file', file).order('part');
+      if(!r.error && r.data && r.data.length) return JSON.parse(r.data.map(x => x.data).join(''));
+    }catch(e){}
+  }
+  try{
+    const r = await fetch('pyq/' + exam + '/' + file + '?v=' + encodeURIComponent(ver || Math.floor(Date.now() / 600000)), { cache: 'no-cache' });
+    return r.ok ? await r.json() : null;
+  }catch(e){ return null; }
+}
 async function pyqIndex(exam){
   if(exam in PYQ_IDX) return PYQ_IDX[exam];
-  try{
-    const r = await fetch('pyq/' + exam + '/index.json?t=' + Math.floor(Date.now() / 600000), { cache: 'no-cache' });
-    PYQ_IDX[exam] = r.ok ? await r.json() : null;
-  }catch(e){ PYQ_IDX[exam] = null; }
-  return PYQ_IDX[exam];
+  if(!PYQ_IDX_P[exam]) PYQ_IDX_P[exam] = pyqFetch(exam, 'index.json').then(d => { PYQ_IDX[exam] = d && d.units ? d : null; delete PYQ_IDX_P[exam]; return PYQ_IDX[exam]; });
+  return PYQ_IDX_P[exam];
 }
+const PYQ_IDX_P = {};
 async function pyqLoadUnits(exam, ids){
   const idx = PYQ_IDX[exam];
   const need = ids.filter(id => !PYQ_UNITS[exam + ':' + id]);
   if(!need.length) return;
   await Promise.all(need.map(async id => {
     const u = idx.units.find(x => x.id === id);
-    const r = await fetch('pyq/' + exam + '/' + u.file + '?v=' + encodeURIComponent(idx.version || ''));
-    if(!r.ok) throw new Error('load ' + u.file);
-    const d = await r.json();
+    const d = await pyqFetch(exam, u.file, idx.version);
+    if(!d) throw new Error('load ' + u.file);
     d.questions.forEach((q, k) => { q._u = id; q._k = k; });
     PYQ_UNITS[exam + ':' + id] = d;
   }));
@@ -55,50 +76,57 @@ async function pyqLoadUnits(exam, ids){
 const pyqSolvedOf = idx => { const P = pyqProg(); let n = 0; for(const k in P) if(P[k].ok && k.indexOf(idx.prefix || '') === 0) n++; return n; };
 
 /* ---------- folder cards (inside the normal folder screen) ---------- */
-function pyqFolderCard(f){
-  if(!PYQ_EXAMS.every(x => x.id in PYQ_IDX)){ Promise.all(PYQ_EXAMS.map(x => pyqIndex(x.id))).then(() => { if(VIEW.level === 'home' && $('papers').classList.contains('active')) renderPapers(); }); }
-  const idxs = PYQ_EXAMS.map(x => PYQ_IDX[x.id]).filter(Boolean);
-  const n = idxs.reduce((a, i) => a + i.total, 0);
-  return folderCard(f.icon || '🎯', f.title, f.desc || '', n, idxs.reduce((a, i) => a + pyqSolvedOf(i), 0), { level: 'pyq' }, n ? '' : 'Open', 'question')
-    .replace(/ empty-f/, '').replace(/(\d+) questions? · (\d+) done/, '$1 PYQs · $2 solved').replace(/(\d+) questions?</, '$1 PYQs<');
+function pyqWant(list){
+  if(list.every(x => x.id in PYQ_IDX)) return;
+  Promise.all(list.map(x => pyqIndex(x.id))).then(() => { if(['home', 'subject'].indexOf(VIEW.level) >= 0 && $('papers').classList.contains('active')) renderPapers(); });
 }
-/* the highlighted PYQ card at the top of every student's home screen */
-function pyqHeroCard(f){
-  if(!PYQ_EXAMS.every(x => x.id in PYQ_IDX)){ Promise.all(PYQ_EXAMS.map(x => pyqIndex(x.id))).then(() => { if(VIEW.level === 'home' && $('papers').classList.contains('active')) renderPapers(); }); }
+/* PYQ count of one subject (for the subject folder cards); null while loading */
+function pyqSubjTotal(subj){
+  const B = pyqBanks(subj); pyqWant(B);
+  if(!B.every(x => x.id in PYQ_IDX)) return null;
+  return B.reduce((a, x) => a + ((PYQ_IDX[x.id] || {}).total || 0), 0);
+}
+/* the highlighted PYQ card at the top of every subject folder */
+function pyqHeroCard(f, subj){
+  subj = subj || pyqSubj();
+  const B = pyqBanks(subj); pyqWant(B);
   const fmtN = n => Number(n || 0).toLocaleString('en-IN');
-  const yrs = [].concat(...PYQ_EXAMS.map(x => (PYQ_IDX[x.id] || {}).years || []));
-  const total = PYQ_EXAMS.reduce((a, x) => a + ((PYQ_IDX[x.id] || {}).total || 0), 0);
-  const solved = PYQ_EXAMS.reduce((a, x) => a + (PYQ_IDX[x.id] ? pyqSolvedOf(PYQ_IDX[x.id]) : 0), 0);
+  const yrs = [].concat(...B.map(x => (PYQ_IDX[x.id] || {}).years || []));
+  const total = B.reduce((a, x) => a + ((PYQ_IDX[x.id] || {}).total || 0), 0);
+  const solved = B.reduce((a, x) => a + (PYQ_IDX[x.id] ? pyqSolvedOf(PYQ_IDX[x.id]) : 0), 0);
+  const loading = !B.every(x => x.id in PYQ_IDX);
   const stat = (lab, val) => `<span class="ph-stat"><b>${val}</b><small>${lab}</small></span>`;
-  return `<button type="button" class="card pyq-hero" data-go='${esc(JSON.stringify({ level: 'pyq' }))}'>
+  return `<button type="button" class="card pyq-hero" data-go='${esc(JSON.stringify({ level: 'pyq', subj }))}'>
     <span class="pyh-top"><span class="f-ico">${FOLDER_SVG}</span>
-      <span class="pyh-txt"><span class="pyh-tag">★ Most useful for JEE</span><b>${esc(f.title || 'IIT JEE PYQs Practice')}</b>
-      <span class="pyh-desc">All previous year questions of JEE Main &amp; JEE Advanced — practise by chapter, sub-topic and year, with full solutions and a Most Repeated list.</span></span>
+      <span class="pyh-txt"><span class="pyh-tag">★ Most useful for JEE</span><b>${esc((f && f.title) || 'IIT JEE PYQs Practice')}</b>
+      <span class="pyh-desc">All ${esc(subj)} previous year questions of JEE Main &amp; JEE Advanced — practise by chapter, sub-topic and year, with full solutions${subj === 'Mathematics' ? ' and a Most Repeated list' : ''}.</span></span>
       <span class="pyh-go">Practise PYQs →</span></span>
-    <span class="pyh-stats">${PYQ_EXAMS.map(x => stat(x.title + ' Qs', PYQ_IDX[x.id] ? fmtN(PYQ_IDX[x.id].total) : '…')).join('')}
-      ${total ? stat('Total questions', fmtN(total)) : ''}${yrs.length ? stat('Years', Math.min(...yrs) + '–' + Math.max(...yrs)) : ''}${solved ? stat('Solved by you', fmtN(solved)) : ''}</span>
+    <span class="pyh-stats">${B.map(x => stat(x.title + ' Qs', PYQ_IDX[x.id] ? fmtN(PYQ_IDX[x.id].total) : (x.id in PYQ_IDX ? 'Soon' : '…'))).join('')}
+      ${total ? stat('Total questions', fmtN(total)) : ''}${yrs.length ? stat('Years', Math.min(...yrs) + '–' + Math.max(...yrs)) : ''}${solved ? stat('Solved by you', fmtN(solved)) : ''}${!total && !loading ? stat('Status', 'Coming soon') : ''}</span>
   </button>`;
 }
 async function renderPyqFolders(){
   const grid = $('paperGrid'); grid.classList.add('folder-grid');
   const fTitle = (FOLDERS.find(x => x.pyq) || {}).title || 'IIT JEE PYQs Practice';
+  const subj = pyqSubj(), B = pyqBanks(subj);
+  const top = [{ label: 'All Subjects', view: { level: 'home' } }, { label: subj, view: { level: 'subject', subj } }];
   if(!VIEW.exam){
-    crumbs([{ label: 'All Folders', view: { level: 'home' } }, { label: fTitle }]);
-    $('listTitle').textContent = fTitle;
+    crumbs(top.concat([{ label: fTitle }]));
+    $('listTitle').textContent = fTitle + (subj === 'Mathematics' ? '' : ' · ' + subj);
     $('listSub').textContent = 'Practise previous year questions by year, topic and sub-topic.';
-    await Promise.all(PYQ_EXAMS.map(x => pyqIndex(x.id)));
-    if(VIEW.level !== 'pyq' || VIEW.exam) return;
-    grid.innerHTML = PYQ_EXAMS.map(x => {
+    await Promise.all(B.map(x => pyqIndex(x.id)));
+    if(VIEW.level !== 'pyq' || VIEW.exam || pyqSubj() !== subj) return;
+    grid.innerHTML = B.map(x => {
       const idx = PYQ_IDX[x.id];
       if(!idx) return folderCard(x.icon, x.title, x.desc, 0, 0, {}, 'Coming soon').replace(/ data-go='[^']*'/, ' disabled');
-      return folderCard(x.icon, x.title, x.desc, idx.total, pyqSolvedOf(idx), { level: 'pyq', exam: x.id }, '', 'question')
+      return folderCard(x.icon, x.title, x.desc, idx.total, pyqSolvedOf(idx), { level: 'pyq', subj, exam: x.id }, '', 'question')
         .replace(/(\d+) questions?/, '$1 PYQs').replace(/ · (\d+) done/, ' · $1 solved');
     }).join('');
     return;
   }
-  const ex = PYQ_EXAMS.find(x => x.id === VIEW.exam) || PYQ_EXAMS[0];
-  crumbs([{ label: 'All Folders', view: { level: 'home' } }, { label: fTitle, view: { level: 'pyq' } }, { label: ex.title }]);
-  $('listTitle').textContent = ex.title + ' PYQs';
+  const ex = PYQ_EXAMS.find(x => x.id === VIEW.exam) || B[0];
+  crumbs(top.concat([{ label: fTitle, view: { level: 'pyq', subj } }, { label: ex.title }]));
+  $('listTitle').textContent = pyqLabel(ex.id) + ' PYQs';
   const idx = await pyqIndex(ex.id);
   if(!idx){ $('listSub').textContent = ''; grid.innerHTML = '<div class="card empty" style="grid-column:1/-1">These PYQs are being added. Please check again soon.</div>'; return; }
   const yrs = idx.years || [];
@@ -127,7 +155,7 @@ async function openPyq(exam, mode){
     f.units = f.units.filter(id => idx.units.some(u => u.id === id));
     PQ = { exam, mode, idx, f, list: [] };
     await pyqLoadUnits(exam, pyqNeededUnits());
-    $('pyqTopT').textContent = (PYQ_EXAMS.find(x => x.id === exam) || {}).title + ' · ' + PYQ_MODES[mode].title;
+    $('pyqTopT').textContent = pyqLabel(exam) + ' · ' + PYQ_MODES[mode].title;
     renderPyqSide(); applyPyq(true);
     busy(false); show('pyq'); document.documentElement.style.setProperty('--pqTop', document.querySelector('#pyq .topbar').offsetHeight + 'px');
   }catch(err){ busy(false); toast('Could not load the PYQs. Please check your internet and try again.'); }
@@ -350,7 +378,7 @@ $('pyqSide').addEventListener('click', e => {
 function pyqDrawer(open){ $('pyqSide').classList.toggle('open', open); $('pyqScrim').classList.toggle('open', open); document.body.classList.toggle('noscroll', open); }
 $('pyqFilterBtn').addEventListener('click', () => pyqDrawer(!$('pyqSide').classList.contains('open')));
 $('pyqScrim').addEventListener('click', () => pyqDrawer(false));
-$('pyqBack').addEventListener('click', () => { pyqDrawer(false); go({ level: 'pyq', exam: PQ ? PQ.exam : undefined }); });
+$('pyqBack').addEventListener('click', () => { pyqDrawer(false); go({ level: 'pyq', subj: PQ ? (PYQ_EXAMS.find(x => x.id === PQ.exam) || {}).subj : undefined, exam: PQ ? PQ.exam : undefined }); });
 
 /* ---------- head: counts, chosen filters, sort ---------- */
 function chipsHTML(){

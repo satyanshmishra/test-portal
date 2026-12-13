@@ -120,23 +120,26 @@ async function gsJoin(){
 /* ---------------- create ---------------- */
 let GSC = null;             // create-form state
 async function gsCreateForm(){
-  GSC = { kind: 'sheet', exam: 'main', units: [], years: 'all', mrq: false, count: 20, reveal: 'end', per: 0 };
+  GSC = { kind: 'sheet', subj: (VIEW && VIEW.subj) || SUBJECTS[0].name, exam: 'main', units: [], years: 'all', mrq: false, count: 20, reveal: 'end', per: 0 };
+  GSC.exam = (pyqBanks(GSC.subj)[0] || PYQ_EXAMS[0]).id;
   // practice sheets only — test papers (and timed tests kept in the sheets folder) are not offered
   const sheets = PAPERS.filter(p => paperVisible(p) && p.category === 'sheet' && !(typeof isTimed === 'function' && isTimed(p)));
-  const opt = p => `<option value="${esc(p.id)}">${esc(showName(p.name))}${p.questions ? ' — ' + p.questions + ' Qs' : ''}</option>`;
+  const opt = p => `<option data-s="${esc(subjectsOf(p).join('|'))}" value="${esc(p.id)}">${esc(showName(p.name))}${p.questions ? ' — ' + p.questions + ' Qs' : ''}</option>`;
   $('gsMain').innerHTML = `
     <div class="page-head"><h1>➕ New Group</h1><p>Everyone in the group will get exactly this sheet.</p></div>
     <div class="card gs-form">
       <label class="gs-f"><span>Group name</span><input id="gcTitle" maxlength="60" placeholder="e.g. Complex Numbers revision"></label>
+      <div class="gs-f"><span>Subject</span>
+        <div class="gs-seg" id="gcSubj">${SUBJECTS.filter(x => x.show !== false).map(x => `<button type="button" data-s="${esc(x.name)}"${x.name === GSC.subj ? ' class="on"' : ''}>${esc((x.icon || '') + ' ' + x.name)}</button>`).join('')}</div></div>
       <div class="gs-f"><span>What will you solve?</span>
         <div class="gs-seg" id="gcKind">
           <button type="button" data-k="sheet" class="on">📝 Practice Sheet</button>
           <button type="button" data-k="pyq">🎯 PYQ set</button>
         </div></div>
-      <div id="gcSheet" class="gs-f"><span>Practice Sheet</span><select id="gcSheetSel">${sheets.map(opt).join('') || '<option value="">No practice sheets yet</option>'}</select></div>
+      <div id="gcSheet" class="gs-f"><span>Practice Sheet</span><select id="gcSheetSel" data-all="${esc(sheets.map(opt).join(''))}"></select></div>
       <div id="gcPyq" hidden>
         <div class="gs-row">
-          <label class="gs-f"><span>Exam</span><select id="gcExam">${PYQ_EXAMS.map(x => `<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select></label>
+          <label class="gs-f"><span>Exam</span><select id="gcExam"></select></label>
           <label class="gs-f"><span>Years</span><select id="gcYears"><option value="all">All years</option><option value="5">Last 5 years</option><option value="10">Last 10 years</option><option value="2019">2019 onwards (online era)</option></select></label>
           <label class="gs-f"><span>Questions</span><select id="gcCount">${[10, 15, 20, 25, 30].map(n => `<option${n === 20 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
         </div>
@@ -154,12 +157,23 @@ async function gsCreateForm(){
       <p class="gs-note" id="gcInfo"></p>
       <div class="gs-actions"><button type="button" class="btn light" id="gcCancel">← Back</button><button type="button" class="btn green" id="gcCreate">🎤 Allow mic &amp; Create</button></div>
     </div>`;
+  gsPaintSubj();
+}
+/* subject chosen in the form: only that subject's sheets and PYQ banks are offered */
+function gsPaintSubj(){
+  const S = GSC.subj, sel = $('gcSheetSel');
+  const tmp = document.createElement('select'); tmp.innerHTML = sel.dataset.all;
+  const ok = [...tmp.options].filter(o => (o.dataset.s || '').split('|').indexOf(S) >= 0);
+  sel.innerHTML = ok.map(o => o.outerHTML).join('') || `<option value="">No ${esc(S)} practice sheets yet</option>`;
+  const B = pyqBanks(S); if(!B.some(x => x.id === GSC.exam)){ GSC.exam = B[0].id; GSC.units = []; }
+  $('gcExam').innerHTML = B.map(x => `<option value="${x.id}"${x.id === GSC.exam ? ' selected' : ''}>${esc(x.title)}</option>`).join('');
+  $('gcSubj').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === S));
   gsPaintPyqUnits();
 }
 async function gsPaintPyqUnits(){
   const el = $('gcUnits'); if(!el) return;
   const idx = await pyqIndex(GSC.exam);
-  if(!idx){ el.innerHTML = '<div class="gs-sub">Could not load the PYQ topics.</div>'; return; }
+  if(!idx){ el.innerHTML = '<div class="gs-sub">These PYQs are not available yet.</div>'; return; }
   el.innerHTML = idx.units.map(u => `<label class="gs-chk"><input type="checkbox" data-u="${esc(u.id)}"${GSC.units.indexOf(u.id) >= 0 ? ' checked' : ''}> ${esc(u.title)} <i>${GSC.mrq ? u.nMrq || 0 : u.n}</i></label>`).join('');
 }
 function gsYearsOk(yr, last){
@@ -189,7 +203,7 @@ async function gsCreate(){
       for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
       pool = pool.slice(0, Number($('gcCount').value) || 20);
       source = { kind: 'pyq', exam, qs: pool }; n = pool.length;
-      if(!title){ const t = GSC.units.length === 1 ? idx.units.find(u => u.id === GSC.units[0]).title : (GSC.units.length ? GSC.units.length + ' topics' : 'Mixed topics'); title = (PYQ_EXAMS.find(x => x.id === exam) || {}).title + ' PYQs · ' + t; }
+      if(!title){ const t = GSC.units.length === 1 ? idx.units.find(u => u.id === GSC.units[0]).title : (GSC.units.length ? GSC.units.length + ' topics' : 'Mixed topics'); title = pyqLabel(exam) + ' PYQs · ' + t; }
     } else {
       const id = $('gcSheetSel').value;
       if(!id) throw new Error('Choose a practice sheet.');
@@ -638,6 +652,8 @@ $('group').addEventListener('click', async e => {
   if(t.closest('#gcCancel')) return openGroupStudy();
   if(t.closest('#gcCreate')) return gsCreate();
   const op = t.closest('[data-gsopen]'); if(op) return gsEnter(op.dataset.gsopen);
+  const sbt = t.closest('#gcSubj button');
+  if(sbt){ GSC.subj = sbt.dataset.s; gsPaintSubj(); return; }
   const kb = t.closest('#gcKind button');
   if(kb){ GSC.kind = kb.dataset.k; $('gcKind').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === kb));
     $('gcSheet').hidden = GSC.kind !== 'sheet'; $('gcPyq').hidden = GSC.kind !== 'pyq'; return; }

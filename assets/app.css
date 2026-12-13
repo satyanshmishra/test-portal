@@ -885,3 +885,8 @@ mjx-container.mj-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hi
 /* group study: Clear Response */
 .sq-clearrow{display:flex;justify-content:flex-end;margin-top:6px}
 .sq-clearrow:has(.sq-clear[hidden]){display:none}
+
+/* subject folders on the home screen (Maths / Physics / Chemistry) */
+.subj-card .f-ico{position:relative}
+.subj-card .subj-emo{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);font-size:20px;line-height:1}
+.subj-card .f-body b{font-size:17px}

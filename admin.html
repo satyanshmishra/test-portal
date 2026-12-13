@@ -126,6 +126,8 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none}
     <!-- Folders & papers -->
     <div class="pane on" id="pPapers">
       <div class="card sec">
+        <datalist id="subjList"></datalist>
+        <div class="subj-chips" id="aSubj"></div>
         <nav class="crumbs" id="aCrumbs"></nav>
         <div class="fx-head">
           <div><h2 id="fxTitle">Folders</h2><p class="hint" id="fxHint" style="margin:2px 0 0"></p></div>
@@ -134,6 +136,8 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none}
         <!-- upload into the open folder (one or many .json files) -->
         <div class="up-panel" id="upPanel" hidden>
           <div class="up-top"><b id="upTitle">Upload into this folder</b><button type="button" class="btn xs light" id="upClose">✕ Close</button></div>
+          <div class="field" style="max-width:420px;margin:0 0 10px"><label>Subject of these files</label><select id="upSubj"></select>
+            <span class="hint" style="margin:4px 0 0;display:block">Sets the subject of every file in the list (you can still change one row below). Students find a paper inside the folder of each of its subjects.</span></div>
           <label class="drop" id="upDrop"><input type="file" id="upFiles" accept=".json,application/json" multiple hidden>
             <b>Click to choose .json files</b> or drag them here — you can choose many at once</label>
           <details class="paste-box" id="upPasteBox"><summary>…or paste the JSON text</summary>
@@ -164,7 +168,7 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none}
           <div class="grid2">
             <div class="field"><label>Paper Name * <span style="font-weight:400;color:var(--muted)">(use "Sub-folder | Title" to group papers, e.g. "Complex Numbers | Test 2")</span></label><input id="fName" placeholder="e.g. Complex Numbers | Test 2"></div>
             <div class="field"><label>Exam</label><input id="fExam" placeholder="JEE (Main)"></div>
-            <div class="field"><label>Subject</label><input id="fSubject" placeholder="Mathematics"></div>
+            <div class="field"><label>Subject</label><input id="fSubject" placeholder="Mathematics" list="subjList"></div>
             <div class="field"><label>Duration (minutes) *</label><input id="fDur" type="number" min="1" max="600"></div>
             <div class="field"><label>Folder (where students see it) *</label><select id="fCat"></select></div>
           </div>
@@ -265,6 +269,20 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{ if
 // AV = the folder that is open: {cat:null} = all folders, {cat:'topic'} = a main folder, {cat:'topic', group:'Complex Numbers'} = a sub-folder
 let AV = {cat:null, group:null};
 const MAIN = FOLDERS.filter(f=>!f.pyq);
+/* subjects: Maths / Physics / Chemistry, and any mix of them in one paper */
+const SUBJ=(CFG.SUBJECTS&&CFG.SUBJECTS.length?CFG.SUBJECTS:[{name:'Mathematics',short:'Maths'},{name:'Physics'},{name:'Chemistry'}]).map(x=>x.name);
+const SUBJ_OPTS=[...SUBJ, SUBJ[0]+', '+SUBJ[1], SUBJ[1]+', '+SUBJ[2], SUBJ[0]+', '+SUBJ[2], SUBJ.join(', ')];
+function subjOf(p){ const t=String(p.subject||'').toLowerCase(), S=CFG.SUBJECTS||[];
+  const hit=S.filter(x=>t.indexOf(x.name.toLowerCase())>=0 || (x.short && t.indexOf(x.short.toLowerCase())>=0)).map(x=>x.name);
+  return hit.length ? hit : [SUBJ[0]]; }
+let ASUBJ='';   // subject filter of the folder view ('' = all)
+$('subjList').innerHTML=SUBJ_OPTS.map(o=>`<option value="${esc(o)}">`).join('');
+$('upSubj').innerHTML=SUBJ_OPTS.map(o=>`<option>${esc(o)}</option>`).join('');
+$('upSubj').addEventListener('change',()=>{ UPQ.forEach(x=>{ if(x.status==='ready') x.subject=$('upSubj').value; }); renderQueue(); });
+function paintSubjChips(){
+  $('aSubj').innerHTML='<span class="hint" style="margin:0 6px 0 0">Subject:</span>'+['',...SUBJ].map(n=>`<button type="button" class="schip${ASUBJ===n?' on':''}" data-asubj="${esc(n)}">${esc(n||'All')}</button>`).join('');
+}
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-asubj]'); if(!b) return; ASUBJ=b.dataset.asubj; paintSubjChips(); renderFx(); });
 const isSheetCat = c => !!(FOLDERS.find(f=>f.id===c)||{}).practice;
 function splitName(n){ const i=String(n||'').indexOf(' | '); return i<0 ? {g:'', t:String(n||'')} : {g:n.slice(0,i).trim(), t:n.slice(i+3).trim()}; }
 const natCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
@@ -273,7 +291,7 @@ const FSVG='<svg class="fsvg" viewBox="0 0 100 78" aria-hidden="true"><path d="M
 const NEWF_KEY='stp_admin_newf';
 const newF=()=>{ try{ return JSON.parse(localStorage.getItem(NEWF_KEY))||{}; }catch(e){ return {}; } };
 const saveNewF=o=>{ try{ localStorage.setItem(NEWF_KEY, JSON.stringify(o)); }catch(e){} };
-const inCat = c => PAPERS.filter(p=>(p.category||'topic')===c);
+const inCat = c => PAPERS.filter(p=>(p.category||'topic')===c && (!ASUBJ || subjOf(p).includes(ASUBJ)));
 function groupsOf(c){
   const g=new Set(inCat(c).map(p=>splitName(p.name).g).filter(Boolean));
   const nf=newF(); (nf[c]||[]).forEach(x=>g.add(x));
@@ -291,8 +309,70 @@ async function loadPapers(){
   $('rPaper').innerHTML='<option value="">All papers</option>'+PAPERS.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   renderFx();
 }
+
+/* ---------- IIT JEE PYQ bank (Supabase table pyq_files, login only) ---------- */
+const PYQ_BANKS=[['main','Mathematics · JEE Main'],['adv','Mathematics · JEE Advanced'],['phy-main','Physics · JEE Main'],['phy-adv','Physics · JEE Advanced'],['chem-main','Chemistry · JEE Main'],['chem-adv','Chemistry · JEE Advanced']];
+const PYQ_PART=700000;          // characters per stored piece (big files are split)
+let PYQ_ST=null;
+function pyqPanelHTML(){
+  const st=PYQ_ST, row=b=>{ const x=(st||[]).find(r=>r.bank===b[0]);
+    return `<tr><td class="l"><b>${esc(b[1])}</b></td><td>${st===null?'…':x?`${x.files} files · ${(x.bytes/1048576).toFixed(1)} MB`:'<span class="st-err">not uploaded</span>'}</td>
+      <td style="white-space:nowrap"><label class="btn xs">⬆ Upload files<input type="file" accept=".json,application/json" multiple hidden data-pyqup="${b[0]}"></label>
+      ${['main','adv'].includes(b[0])?` <button type="button" class="btn xs light" data-pyqcopy="${b[0]}" title="Copy the files that are on the site now (pyq/${b[0]}/)">Copy from site</button>`:''}
+      ${x?` <button type="button" class="btn xs light" data-pyqdel="${b[0]}">🗑</button>`:''}</td></tr>`; };
+  return `<div class="fx-sub" style="margin-top:22px">🎯 IIT JEE PYQs — question bank (students can open it only after login)</div>
+    <p class="hint" style="margin:0 0 8px">Choose <b>all</b> files of one bank together: <code>index.json</code> and every <code>NN_&lt;topic&gt;.json</code>. Uploading again replaces the old files of that bank.</p>
+    <div id="pyqMsg">${st===false?'<div class="msg-box err">The PYQ table is not set up yet: run <b>backend/pyq_bank.sql</b> in Supabase → SQL Editor, then reload this page.</div>':''}</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="l">Bank</th><th>Stored</th><th>Actions</th></tr></thead><tbody>${PYQ_BANKS.map(row).join('')}</tbody></table></div>`;
+}
+async function pyqPanelLoad(){
+  if(!SB){ return; }
+  const r=await SB.rpc('pyq_admin_status');
+  const nx = r.error ? false : (r.data||[]);
+  if(JSON.stringify(nx)===JSON.stringify(PYQ_ST)) return;
+  PYQ_ST=nx; if(!AV.cat) renderFx();
+}
+const pyqMsg=(t,bad)=>{ const el=$('pyqMsg'); if(el) el.innerHTML=t?`<div class="msg-box ${bad?'err':'ok'}">${t}</div>`:''; };
+/* save one bank: files = [{name, text}] — index.json must be among them */
+async function pyqSaveBank(bank, files){
+  const idx=files.find(f=>f.name==='index.json');
+  if(!idx) throw new Error('index.json is missing — choose index.json together with the topic files.');
+  const I=JSON.parse(idx.text); if(!I.units) throw new Error('index.json is not a PYQ index.');
+  const need=I.units.map(u=>u.file), have=files.map(f=>f.name), miss=need.filter(n=>!have.includes(n));
+  if(miss.length) throw new Error('Missing topic files: '+miss.slice(0,6).join(', ')+(miss.length>6?' …':''));
+  files.forEach(f=>{ try{ JSON.parse(f.text); }catch(e){ throw new Error(f.name+' is not valid JSON'); } });
+  const del=await SB.from('pyq_files').delete().eq('bank',bank); if(del.error) throw new Error(del.error.message);
+  const list=files.filter(f=>f.name!=='index.json' && need.includes(f.name)).concat([idx]);   // index last: the bank shows only when complete
+  let k=0;
+  for(const f of list){
+    const rows=[]; for(let i=0,p=0;i<f.text.length;i+=PYQ_PART,p++) rows.push({bank,file:f.name,part:p,data:f.text.slice(i,i+PYQ_PART)});
+    for(const r of rows){ const q=await SB.from('pyq_files').insert(r); if(q.error) throw new Error(f.name+': '+q.error.message); }
+    pyqMsg(`Uploading ${esc(bank)}… ${++k} of ${list.length} files`);
+  }
+  return list.length;
+}
+async function pyqRun(bank, getFiles){
+  try{ pyqMsg('Reading files…'); const files=await getFiles(); const n=await pyqSaveBank(bank, files);
+    PYQ_ST=null; await pyqPanelLoad(); pyqMsg(`✓ ${esc(bank)}: ${n} files saved. Students see them after login.`); }
+  catch(e){ pyqMsg('✕ '+esc(e.message), true); }
+}
+document.addEventListener('change',e=>{ const t=e.target.closest('[data-pyqup]'); if(!t||!t.files.length) return;
+  const bank=t.dataset.pyqup, fl=[...t.files]; t.value='';
+  if(!confirm(`Replace the ${bank} PYQ bank with these ${fl.length} files?`)) return;
+  pyqRun(bank, ()=>Promise.all(fl.map(f=>f.text().then(text=>({name:f.name,text}))))); });
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-pyqcopy]');
+  if(c){ const bank=c.dataset.pyqcopy; if(!confirm(`Copy the ${bank} PYQ files that are on the site now into the login-only bank?`)) return;
+    return pyqRun(bank, async()=>{ const get=async n=>{ const r=await fetch('pyq/'+bank+'/'+n+'?t='+Date.now(),{cache:'no-cache'}); if(!r.ok) throw new Error('pyq/'+bank+'/'+n+' is not on the site'); return {name:n,text:await r.text()}; };
+      const idx=await get('index.json'); return [idx].concat(await Promise.all(JSON.parse(idx.text).units.map(u=>get(u.file)))); }); }
+  const d=e.target.closest('[data-pyqdel]');
+  if(d){ const bank=d.dataset.pyqdel; if(!confirm(`Delete the ${bank} PYQ bank? Students will not see these PYQs until it is uploaded again.`)) return;
+    const r=await SB.from('pyq_files').delete().eq('bank',bank); if(r.error) return pyqMsg('✕ '+esc(r.error.message),true);
+    PYQ_ST=null; pyqPanelLoad(); }
+});
 function openAt(cat, group){ AV={cat:cat||null, group:group||null}; closeUpload(); renderFx(); window.scrollTo(0,0); }
 function renderFx(){
+  paintSubjChips();
   const c=AV.cat, g=AV.group, f=FOLDERS.find(x=>x.id===c);
   const crumb=[`<button type="button" class="linkbtn" data-at="">All Folders</button>`];
   if(c) crumb.push(g?`<button type="button" class="linkbtn" data-at="${esc(c)}">${esc(f?f.title:c)}</button>`:`<b>${esc(f?f.title:c)}</b>`);
@@ -304,7 +384,8 @@ function renderFx(){
     $('fxBtns').innerHTML='';
     $('fxBody').innerHTML='<div class="fx-grid">'+MAIN.map(m=>{ const n=inCat(m.id).length, ng=groupsOf(m.id).length;
       return `<button type="button" class="fx-f" data-at="${esc(m.id)}">${FSVG}<span><b>${esc(m.title)}</b><small>${n} ${m.practice?'item':'paper'}${n===1?'':'s'}${ng?` · ${ng} sub-folder${ng>1?'s':''}`:''}</small></span></button>`; }).join('')+'</div>'
-      +'<p class="hint">The IIT JEE PYQs folder is the fixed question bank (pyq/ in the repository), so it is not managed here.</p>';
+      +pyqPanelHTML();
+    pyqPanelLoad();
     return;
   }
   $('fxTitle').textContent = g || f.title;
@@ -496,6 +577,7 @@ let UPQ=[], REVIEW=null;   // REVIEW = index in UPQ being checked in the full fo
 function openUpload(){
   const sheet=isSheetCat(AV.cat);
   $('upTitle').textContent=`Upload ${sheet?'sheets':'papers'} into: ${folderLabel(AV.cat,AV.group)}`;
+  $('upSubj').value = ASUBJ || SUBJ[0];
   $('upPanel').hidden=false; renderQueue();
 }
 function closeUpload(){ $('upPanel').hidden=true; UPQ=[]; renderQueue(); }
@@ -522,7 +604,7 @@ function makeItem(txt, fname){
   d.settings=st;
   it.d=d; it.warn=normalise(d);
   it.name=splitName(st.paperName||d.title||String(fname).replace(/(_questions)?\.json$/i,'').replace(/_/g,' ')).t;
-  it.subject=st.subject||'Mathematics';
+  it.subject=st.subject||$('upSubj').value||ASUBJ||'Mathematics';
   it.dur=Number(st.durationMin||d.durationMin)||60;
   it.timed=/timed test/i.test(String(st.exam||''));
   it.exam=it.timed?'':(st.exam||(isSheetCat(AV.cat)?'':'JEE (Main)'));
@@ -537,7 +619,7 @@ function renderQueue(){
       ? `<tr><td style="font-size:12.5px">${esc(x.file)}</td><td colspan="${sheet?6:5}" class="st-err">✕ ${esc(x.err)}</td><td><button class="btn xs light" data-uqdel="${i}">✕</button></td></tr>`
       : `<tr><td style="font-size:12.5px;word-break:break-all">${esc(x.file)}</td>
         <td><input type="text" data-uq="${i}" data-k="name" value="${esc(x.name)}" ${x.status!=='ready'?'disabled':''}></td>
-        <td><input type="text" data-uq="${i}" data-k="subject" value="${esc(x.subject)}" ${x.status!=='ready'?'disabled':''}></td>
+        <td><select data-uq="${i}" data-k="subject" ${x.status!=='ready'?'disabled':''}>${[...new Set([...SUBJ_OPTS, x.subject])].map(o=>`<option${o===x.subject?' selected':''}>${esc(o)}</option>`).join('')}</select></td>
         ${sheet?`<td style="text-align:center"><input type="checkbox" data-uq="${i}" data-k="timed" ${x.timed?'checked':''} ${x.status!=='ready'?'disabled':''}></td>`:''}
         <td>${sheet&&!x.timed?'<span style="color:var(--muted);font-size:12.5px">no timer</span>':`<input type="number" min="1" max="600" data-uq="${i}" data-k="dur" value="${x.dur}" ${x.status!=='ready'?'disabled':''}>`}</td>
         <td>${x.d.questions.length}</td>
@@ -546,6 +628,7 @@ function renderQueue(){
     <div class="uq-foot"><span class="hint" style="margin:0">"Check" opens the answer key and question preview of one file. Hover a warning to read it.</span>
       <button class="btn green" type="button" id="uqAll" ${ready?'':'disabled'}>⬆ Upload ${ready} ${sheet?'sheet':'paper'}${ready===1?'':'s'}</button></div>`;
 }
+$('upQueue').addEventListener('change',e=>{ const t=e.target; if(t.tagName==='SELECT' && t.dataset.uq!==undefined) UPQ[+t.dataset.uq][t.dataset.k]=t.value; });
 $('upQueue').addEventListener('input',e=>{ const t=e.target; if(t.dataset.uq===undefined) return; const x=UPQ[+t.dataset.uq];
   if(t.dataset.k==='timed'){ x.timed=t.checked; renderQueue(); } else if(t.dataset.k==='dur') x.dur=Number(t.value); else x[t.dataset.k]=t.value; });
 $('upQueue').addEventListener('click',async e=>{

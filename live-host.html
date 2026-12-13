@@ -102,13 +102,27 @@ window.MathJax = {
     <h1>Create a live quiz</h1>
     <div class="card" style="margin-bottom:16px">
       <h3>1 · Choose questions</h3>
-      <div class="tabs"><button class="tab on" data-src="portal">From the Test Portal</button><button class="tab" data-src="file">Upload JSON</button><button class="tab" data-src="paste">Paste JSON</button></div>
+      <div class="tabs"><button class="tab on" data-src="portal">From the Test Portal</button><button class="tab" data-src="pyq">From the PYQ Bank</button><button class="tab" data-src="file">Upload JSON</button><button class="tab" data-src="paste">Paste JSON</button></div>
       <div id="srcPortal">
         <div class="grid2">
           <div class="field" id="admPassWrap"><label>Admin password (Test Portal admin)</label><input id="admPass" type="password" autocomplete="off"></div>
           <div class="field" style="display:flex;align-items:flex-end"><button class="btn" id="loadPapersBtn">Load my papers</button></div>
         </div>
-        <div class="field" id="paperPick" style="display:none"><label>Paper</label><select id="paperSel"></select></div>
+        <div class="grid2" id="paperPick" style="display:none">
+          <div class="field"><label>Subject</label><select id="paperSubj"><option value="">All subjects</option></select></div>
+          <div class="field"><label>Paper</label><select id="paperSel"></select></div>
+        </div>
+      </div>
+      <div id="srcPyq" style="display:none">
+        <div class="grid2">
+          <div class="field"><label>Subject</label><select id="pqSubj"></select></div>
+          <div class="field"><label>Exam</label><select id="pqExam"></select></div>
+          <div class="field"><label>Topic</label><select id="pqUnit"><option value="">Loading…</option></select></div>
+          <div class="field"><label>Years</label><select id="pqYears"><option value="all">All years</option><option value="5">Last 5 years</option><option value="10">Last 10 years</option><option value="2019">2019 onwards</option></select></div>
+          <div class="field"><label>Questions</label><select id="pqCount"><option>10</option><option selected>15</option><option>20</option><option>30</option><option value="0">All that match</option></select></div>
+          <div class="field" style="display:flex;align-items:flex-end"><button class="btn" id="pqLoadBtn">Load PYQs</button></div>
+        </div>
+        <p class="muted" style="font-size:13px;margin:4px 0 0">Only single-correct and numerical questions are used (a live quiz has no other type). Picked at random.</p>
       </div>
       <div id="srcFile" style="display:none"><div class="field"><label>Paper JSON file (same format as the Test Portal)</label><input type="file" id="fileIn" accept=".json,application/json"></div></div>
       <div id="srcPaste" style="display:none"><div class="field"><label>Paste paper JSON</label><textarea id="pasteIn" rows="6" placeholder='{"questions":[...]}'></textarea></div><button class="btn sm" id="pasteBtn">Use this JSON</button></div>
@@ -275,6 +289,8 @@ async function checkHost(){
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on', x===t));
   $('srcPortal').style.display = t.dataset.src==='portal'?'':'none';
+  $('srcPyq').style.display = t.dataset.src==='pyq'?'':'none';
+  if(t.dataset.src==='pyq') pqInit();
   $('srcFile').style.display = t.dataset.src==='file'?'':'none';
   $('srcPaste').style.display = t.dataset.src==='paste'?'':'none';
 });
@@ -290,12 +306,78 @@ $('loadPapersBtn').onclick = async ()=>{
   msg('srcMsg',''); $('loadPapersBtn').disabled=true; $('loadPapersBtn').textContent='Loading…';
   try{
     const j = await admin('papers'); try{ sessionStorage.setItem('live_adm',$('admPass').value); }catch(e){}
-    const list = (j.papers||[]);
-    $('paperSel').innerHTML = '<option value="">— choose a paper —</option>' + list.map(p=>`<option value="${esc(p.id)}">${esc(p.name||p.id)}${p.active?'':' (hidden)'}</option>`).join('');
+    PAPER_LIST = (j.papers||[]);
+    const subs=(CFG.SUBJECTS||[]).map(x=>x.name);
+    $('paperSubj').innerHTML = '<option value="">All subjects</option>' + subs.map(n=>`<option>${esc(n)}</option>`).join('');
+    paintPaperList();
     $('paperPick').style.display='';
   }catch(e){ msg('srcMsg', e.message); }
   $('loadPapersBtn').disabled=false; $('loadPapersBtn').textContent='Load my papers';
 };
+let PAPER_LIST = [];
+/* a paper's subjects from its Subject field (blank = Mathematics), as on the student side */
+function subjOf(p){ const t=String(p.subject||'').toLowerCase(), S=CFG.SUBJECTS||[];
+  const hit=S.filter(x=>t.indexOf(x.name.toLowerCase())>=0 || (x.short && t.indexOf(x.short.toLowerCase())>=0)).map(x=>x.name);
+  return hit.length ? hit : [(S[0]||{}).name||'Mathematics']; }
+function paintPaperList(){
+  const S=$('paperSubj').value, list=PAPER_LIST.filter(p=>!S || subjOf(p).includes(S));
+  $('paperSel').innerHTML = '<option value="">— choose a paper —</option>' + list.map(p=>`<option value="${esc(p.id)}">${esc(p.name||p.id)}${p.subject?' · '+esc(p.subject):''}${p.active?'':' (hidden)'}</option>`).join('');
+}
+$('paperSubj').onchange = paintPaperList;
+
+/* ---- questions from the IIT JEE PYQ bank (Supabase pyq_files, else the static pyq/ files) ---- */
+const PQ_BANKS = [
+  {id:'main',subj:'Mathematics',t:'JEE Main'},{id:'adv',subj:'Mathematics',t:'JEE Advanced'},
+  {id:'phy-main',subj:'Physics',t:'JEE Main'},{id:'phy-adv',subj:'Physics',t:'JEE Advanced'},
+  {id:'chem-main',subj:'Chemistry',t:'JEE Main'},{id:'chem-adv',subj:'Chemistry',t:'JEE Advanced'}];
+const PQ_C = {};
+async function pqFile(bank, file){
+  const k=bank+'/'+file; if(PQ_C[k]) return PQ_C[k];
+  try{ if(SB){ const r=await SB.from('pyq_files').select('part,data').eq('bank',bank).eq('file',file).order('part');
+    if(!r.error && r.data && r.data.length) return PQ_C[k]=JSON.parse(r.data.map(x=>x.data).join('')); } }catch(e){}
+  try{ const r=await fetch('pyq/'+bank+'/'+file); if(r.ok) return PQ_C[k]=await r.json(); }catch(e){}
+  return null;
+}
+let PQ_INIT=false;
+function pqInit(){
+  if(PQ_INIT) return; PQ_INIT=true;
+  $('pqSubj').innerHTML=(CFG.SUBJECTS||[]).map(x=>`<option>${esc(x.name)}</option>`).join('');
+  pqSubjChange();
+}
+function pqSubjChange(){
+  const S=$('pqSubj').value;
+  $('pqExam').innerHTML=PQ_BANKS.filter(b=>b.subj===S).map(b=>`<option value="${b.id}">${b.t}</option>`).join('');
+  pqExamChange();
+}
+async function pqExamChange(){
+  $('pqUnit').innerHTML='<option value="">Loading…</option>';
+  const idx=await pqFile($('pqExam').value,'index.json');
+  $('pqUnit').innerHTML = idx ? '<option value="">All topics</option>'+idx.units.map(u=>`<option value="${esc(u.id)}">${esc(u.title)} (${u.n})</option>`).join('')
+                              : '<option value="">Not available yet</option>';
+}
+$('pqSubj').onchange=pqSubjChange; $('pqExam').onchange=pqExamChange;
+$('pqLoadBtn').onclick = async ()=>{
+  msg('srcMsg','Loading PYQs…','good'); $('pqLoadBtn').disabled=true;
+  try{
+    const bank=$('pqExam').value, idx=await pqFile(bank,'index.json');
+    if(!idx) throw new Error('These PYQs are not available yet.');
+    const units=$('pqUnit').value ? idx.units.filter(u=>u.id===$('pqUnit').value) : idx.units;
+    const last=Math.max.apply(null, idx.years||[2026]), Y=$('pqYears').value;
+    const yOk=y=> Y==='all' || (Y==='2019' ? y>=2019 : y>last-Number(Y));
+    let pool=[];
+    (await Promise.all(units.map(u=>pqFile(bank,u.file)))).forEach(d=>{ if(d)
+      d.questions.forEach(q=>{ if((q.type==='mcq'||q.type==='num') && !q.bonus && yOk(Number(q.yr))) pool.push(q); }); });
+    if(!pool.length) throw new Error('No single-correct or numerical PYQs match these choices.');
+    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    const n=Number($('pqCount').value); if(n) pool=pool.slice(0,n);
+    const b=PQ_BANKS.find(x=>x.id===bank), ut=$('pqUnit').value ? $('pqUnit').selectedOptions[0].textContent.replace(/ \(\d+\)$/,'') : 'Mixed topics';
+    $('title').value='';
+    usePaper({questions: pool.map(q=>Object.assign({}, q, {q: q.q + (q.src ? ` <span style="opacity:.6;font-size:.8em">[${q.src}]</span>` : '')}))},
+             (b.subj==='Mathematics'?'':b.subj+' ')+b.t+' PYQs · '+ut);
+  }catch(e){ msg('srcMsg', e.message); }
+  $('pqLoadBtn').disabled=false;
+};
+
 $('paperSel').onchange = async ()=>{
   const id=$('paperSel').value; if(!id) return;
   msg('srcMsg','Loading paper…','good');

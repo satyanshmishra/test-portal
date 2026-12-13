@@ -812,41 +812,64 @@ const SUPER_FOLDERS = (CFG.SUPER_FOLDERS && CFG.SUPER_FOLDERS.length) ? CFG.SUPE
   {cat:'topic', name:'Topic-wise Tests Level Up', desc:'Topic tests', icon:'🚀', test:g=>!g}
 ];
 const natCmp = (a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'});
+/* subject folder on the home screen: papers + sheets of that subject and its PYQ count */
+function subjCard(x){
+  const S=x.name, list=PAPERS.filter(p=>paperVisible(p) && subjectsOf(p).includes(S));
+  const nP=list.filter(p=>!folderOf(p.category||'topic')||!folderOf(p.category||'topic').practice).length, nS=list.length-nP;
+  const nQ=pyqSubjTotal(S);
+  const parts=[]; if(nQ) parts.push(nQ.toLocaleString('en-IN')+' PYQs'); if(nP) parts.push(nP+' paper'+(nP>1?'s':'')); if(nS) parts.push(nS+' sheet'+(nS>1?'s':''));
+  const txt=parts.length?parts.join(' · '):(nQ===null?'Loading…':'Coming soon');
+  return `<button type="button" class="card folder-card subj-card" data-go='${esc(JSON.stringify({level:'subject',subj:S}))}'>
+    <span class="f-ico">${FOLDER_SVG}<span class="subj-emo">${esc(x.icon||'')}</span></span>
+    <span class="f-body"><b>${esc(S)}</b><span class="f-count">${esc(txt)}</span></span>
+    <span class="f-arr" aria-hidden="true">›</span>
+  </button>`;
+}
 function renderPapers(){
   const grid=$('paperGrid');
-  grid.classList.toggle('folder-grid', VIEW.level==='home' || VIEW.level==='subjects');
+  grid.classList.toggle('folder-grid', VIEW.level==='home' || VIEW.level==='subject');
   $('homeHero').hidden = VIEW.level!=='home';
   $('subjChips').innerHTML='';
   if(VIEW.level==='home'){
-    crumbs([]); $('listTitle').textContent='Your Folders';
-    $('listSub').textContent='Each paper can be attempted once. Your results and solutions stay in My Results.';
+    crumbs([]); $('listTitle').textContent='Your Subjects';
+    $('listSub').textContent='Open a subject to see its PYQs, tests and practice sheets. Your results and solutions stay in My Results.';
     const nRes=Object.keys(ATTEMPTS).length+(LIVE_HIST?LIVE_HIST.length:0);
     const last=Object.values(ATTEMPTS).filter(a=>a.score!==undefined&&a.score!==''&&a.score!==null).sort((x,y)=>String(y.time||'').localeCompare(String(x.time||'')))[0];
     $('hhSub').textContent = Object.keys(ATTEMPTS).length
       ? `${Object.keys(ATTEMPTS).length} test${Object.keys(ATTEMPTS).length>1?'s':''} attempted${last&&last.maxMarks?` · Last score ${last.score} / ${last.maxMarks}`:''}`
-      : 'Pick a folder below and start practising.';
-    const pyqF = FOLDERS.find(f=>f.pyq && !f.hidden);
-    grid.innerHTML = (pyqF ? pyqHeroCard(pyqF) : '') + FOLDERS.filter(f=>!f.hidden && !f.pyq).map(f=>{
-      const list=papersIn(f.id);
-      return f.practice
-        ? folderCard(f.icon||'📝', f.title, f.desc||'', list.length, sheetsDone(list), {level:'folder', cat:f.id}, '', 'sheet')
-        : folderCard(f.icon||'📁', f.title, f.desc||'', list.length, doneCount(list), {level:'folder', cat:f.id});
-    }).join('') + folderCard('📊','My Results','Your scores, reports and solutions', nRes, 0, {level:'results'}, 'No tests given yet')
+      : 'Pick a subject below and start practising.';
+    grid.innerHTML = SUBJECTS.filter(x=>x.show!==false).map(subjCard).join('')
+      + folderCard('📊','My Results','Your scores, reports and solutions', nRes, 0, {level:'results'}, 'No tests given yet')
       .replace(`${nRes} paper${nRes>1?'s':''}`, `${nRes} test${nRes>1?'s':''} given`);
+    return;
+  }
+  if(VIEW.level==='subject'){
+    const S=VIEW.subj||SUBJECTS[0].name;
+    crumbs([{label:'All Subjects',view:{level:'home'}},{label:S}]);
+    $('listTitle').textContent=S;
+    $('listSub').textContent='PYQs, tests and practice sheets of '+S+'.';
+    const pyqF = FOLDERS.find(f=>f.pyq && !f.hidden);
+    grid.innerHTML = (pyqF ? pyqHeroCard(pyqF, S) : '') + FOLDERS.filter(f=>!f.hidden && !f.pyq).map(f=>{
+      const list=papersIn(f.id, S), go={level:'folder', cat:f.id, subj:S};
+      return f.practice
+        ? folderCard(f.icon||'📝', f.title, f.desc||'', list.length, sheetsDone(list), go, '', 'sheet')
+        : folderCard(f.icon||'📁', f.title, f.desc||'', list.length, doneCount(list), go);
+    }).join('');
     return;
   }
   if(VIEW.level==='results') return renderResults();
   if(VIEW.level==='pyq') return renderPyqFolders();
   const f=folderOf(VIEW.cat)||FOLDERS[0];
   // subject filter: only when this folder holds papers of 2+ subjects
+  if(VIEW.subj) VIEW.subject=VIEW.subj;
   const inFolder=papersIn(f.id);
   const present=SUBJECTS.map(x=>x.name).filter(n=>inFolder.some(p=>subjectsOf(p).includes(n)));
-  if(present.length>1){
+  if(present.length>1 && !VIEW.subj){
     const chip=(lab,val)=>`<button type="button" class="schip${(VIEW.subject||'')===val?' on':''}" data-go='${esc(JSON.stringify(Object.assign({},VIEW,{subject:val||undefined})))}'>${esc(lab)}</button>`;
     $('subjChips').innerHTML = chip('All subjects','') + present.map(n=>chip(n,n)).join('');
   } else if(VIEW.subject) VIEW.subject=undefined;
   let all=papersIn(f.id, VIEW.subject);
-  const base={level:'folder',cat:f.id}; if(VIEW.subject) base.subject=VIEW.subject;
+  const base={level:'folder',cat:f.id}; if(VIEW.subj) base.subj=VIEW.subj; else if(VIEW.subject) base.subject=VIEW.subject;
   // an extra folder level that collects some sub-folders (e.g. the levelled chapter tests in Topic-wise)
   const SUP=SUPER_FOLDERS.find(x=>x.cat===f.id), inSup=p=>!!SUP && SUP.test(splitName(p.name).g);
   const isSup=!!(SUP && VIEW.sup); let supCard='';
@@ -854,7 +877,8 @@ function renderPapers(){
   else if(SUP){ const sl=all.filter(inSup); all=all.filter(p=>!inSup(p));
     if(sl.length) supCard=folderCard(SUP.icon||'📂', SUP.name, SUP.desc||'', sl.length, doneCount(sl), Object.assign({sup:1}, base)); }
   const gbase = isSup ? Object.assign({sup:1}, base) : base;   // (base keeps the subject filter)
-  const trail=[{label:'All Folders',view:{level:'home'}}];
+  const trail=[{label:VIEW.subj?'All Subjects':'All Folders',view:{level:'home'}}];
+  if(VIEW.subj) trail.push({label:VIEW.subj,view:{level:'subject',subj:VIEW.subj}});
   const lv=[{label:f.title,view:base}];
   if(isSup) lv.push({label:SUP.name,view:gbase});
   if(VIEW.group) lv.push({label:VIEW.group});
@@ -906,7 +930,7 @@ function fmtWhen(t){
   return isNaN(d) ? String(t) : d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 }
 function renderResults(){
-  crumbs([{label:'All Folders',view:{level:'home'}},{label:'My Results'}]);
+  crumbs([{label:'All Subjects',view:{level:'home'}},{label:'My Results'}]);
   $('listTitle').textContent='My Results';
   const list=Object.entries(ATTEMPTS).map(([id,a])=>{
     const p=PAPERS.find(x=>x.id===id)||{};

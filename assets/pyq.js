@@ -99,7 +99,7 @@ function pyqHeroCard(f, subj){
   return `<button type="button" class="card pyq-hero" data-go='${esc(JSON.stringify({ level: 'pyq', subj }))}'>
     <span class="pyh-top"><span class="f-ico">${FOLDER_SVG}</span>
       <span class="pyh-txt"><span class="pyh-tag">★ Most useful for JEE</span><b>${esc((f && f.title) || 'IIT JEE PYQs Practice')}</b>
-      <span class="pyh-desc">All ${esc(subj)} previous year questions of JEE Main &amp; JEE Advanced — practise by chapter, sub-topic and year, with full solutions${subj === 'Mathematics' ? ' and a Most Repeated list' : ''}.</span></span>
+      <span class="pyh-desc">All ${esc(subj)} previous year questions of JEE Main &amp; JEE Advanced — practise by chapter, sub-topic and year, with full solutions and a Most Repeated list.</span></span>
       <span class="pyh-go">Practise PYQs →</span></span>
     <span class="pyh-stats">${B.map(x => stat(x.title + ' Qs', PYQ_IDX[x.id] ? fmtN(PYQ_IDX[x.id].total) : (x.id in PYQ_IDX ? 'Soon' : '…'))).join('')}
       ${total ? stat('Total questions', fmtN(total)) : ''}${yrs.length ? stat('Years', Math.min(...yrs) + '–' + Math.max(...yrs)) : ''}${solved ? stat('Solved by you', fmtN(solved)) : ''}${!total && !loading ? stat('Status', 'Coming soon') : ''}</span>

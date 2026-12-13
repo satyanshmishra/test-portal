@@ -1,5 +1,5 @@
 """
-Upload the Physics and Chemistry topic-wise tests and Most Repeated Questions sheets
+Upload the Physics and Chemistry topic-wise tests
 to test.satyansh.blog.
 
 Run it from inside the "Physics and Chemistry PYQs" folder:
@@ -9,8 +9,8 @@ Run it from inside the "Physics and Chemistry PYQs" folder:
 What it does
   Topic Wise Tests\\<Subject>\\Level 1..3\\JSON\\*.json
         -> folder "Topic-wise", sub-folder = chapter group, name "<Chapter group> | Test 1/2/3"
-  MRQs Sets\\<Subject>\\*.json
-        -> folder "Practice Sheets", sub-folder "Most Repeated Questions", name "Most Repeated Questions | <Group>"
+  (Most Repeated Questions are not uploaded here: they live in the PYQ bank, folder
+   IIT JEE PYQs Practice -> JEE Main -> Most Repeated, like Maths.)
 Every paper gets its subject (Physics or Chemistry), so it shows inside that subject's folder.
 No level is written in a name. uploaded_log_pc.json remembers what went up; a re-run skips those.
 Needs only Python 3 (no pip installs). Uses the same login code as upload_target_jee.py.
@@ -29,16 +29,13 @@ def plan():
             for f in sorted(glob.glob(os.path.join(HERE, "Topic Wise Tests", subj, f"Level {lvl}", "JSON", "*.json"))):
                 ch = U.nice_chapter(os.path.splitext(os.path.basename(f))[0])
                 items.append((f, "topic", f"{ch} | Test {lvl}", subj))
-        for f in sorted(glob.glob(os.path.join(HERE, "MRQs Sets", subj, "*.json"))):
-            g = os.path.splitext(os.path.basename(f))[0].replace(" - Most Repeated Questions", "")
-            items.append((f, "sheet", f"Most Repeated Questions | {g}", subj))
     return items
 
 def main():
     items = plan()
     if not items:
         print("No JSON files found. Run this from inside the 'Physics and Chemistry PYQs' folder."); return
-    for cat in ("topic", "sheet"):
+    for cat in ("topic",):
         names = [f"[{s}] {n}" for _, c, n, s in items if c == cat]
         print(f"\n[{cat}] {len(names)} papers"); [print("   ", n) for n in names[:8]]; len(names) > 8 and print("    ...")
     if "--upload" not in sys.argv:

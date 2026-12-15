@@ -156,7 +156,7 @@ async function openPyq(exam, mode){
     PQ = { exam, mode, idx, f, list: [] };
     await pyqLoadUnits(exam, pyqNeededUnits());
     $('pyqTopT').textContent = pyqLabel(exam) + ' · ' + PYQ_MODES[mode].title;
-    renderPyqSide(); applyPyq(true);
+    renderPyqSide(); applyPyq(true); pyqLoadCodes(exam);
     busy(false); show('pyq'); document.documentElement.style.setProperty('--pqTop', document.querySelector('#pyq .topbar').offsetHeight + 'px');
   }catch(err){ busy(false); toast('Could not load the PYQs. Please check your internet and try again.'); }
 }
@@ -208,8 +208,9 @@ function pyqFiltered(){
   }
   return out;
 }
-function savePf(){ const f = Object.assign({}, PQ.f); f.page = PQ.f.page; LS.set(pfKey(PQ.exam, PQ.mode), f); }
+function savePf(){ if(PQ.code) return; const f = Object.assign({}, PQ.f); f.page = PQ.f.page; LS.set(pfKey(PQ.exam, PQ.mode), f); }
 async function applyPyq(keepPage){
+  if(PQ.code){ PQ.code = ''; $('pyqTopT').textContent = pyqLabel(PQ.exam) + ' · ' + PYQ_MODES[PQ.mode].title; }   // a filter was used: leave the single-question view
   if(!keepPage) PQ.f.page = 0;
   const need = pyqNeededUnits().filter(id => !PYQ_UNITS[PQ.exam + ':' + id]);
   if(need.length){
@@ -396,6 +397,7 @@ function chipsHTML(){
   return out.map(([k, t]) => `<button type="button" class="fchip" data-rm="${esc(k)}">${esc(t)} <span>✕</span></button>`).join('');
 }
 function renderPyqHead(){
+  if(PQ.code) return renderCodeHead();
   const f = PQ.f, L = PQ.list, P = pyqProg();
   const ok = L.filter(q => P[q.id] && P[q.id].ok).length, bad = L.filter(q => P[q.id] && !P[q.id].ok).length;
   const s = f.page * f.per, e = Math.min(L.length, s + f.per);
@@ -470,7 +472,7 @@ function renderPyqList(){
       : `<div class="sq-num"><input class="sq-in" type="text" inputmode="decimal" autocomplete="off" maxlength="14" placeholder="Type your answer" aria-label="Answer">
            <button type="button" class="btn sq-check">Check</button></div>`;
     html += `<article class="card sq pq" id="pq_${esc(q.id)}" data-id="${esc(q.id)}">
-      <div class="sq-head"><span class="sq-no">Q${s + j + 1}</span><span class="pill">${PYQ_TYPES[q.type] || ''}</span>
+      <div class="sq-head"><span class="sq-no">Q${s + j + 1}</span>${pyqCodeChip(q.id)}<span class="pill">${PYQ_TYPES[q.type] || ''}</span>
         ${pyqShowSrc() && srcText(q) ? `<span class="pill src">${esc(srcText(q))}</span>` : ''}<span class="sq-time" hidden></span><span class="sq-badge"></span><span class="sq-star" role="group" aria-label="My stars">${[1, 2, 3].map(k => `<button type="button" data-star="${k}" aria-label="${k} star${k > 1 ? 's' : ''}">☆</button>`).join('')}</span></div>
       <div class="q-text">${q.q}</div>
       ${body}
@@ -592,6 +594,8 @@ function answerPq(q, a, x, y){
 }
 $('pyqList').addEventListener('click', e => {
   if(!PQ) return;
+  const cc = e.target.closest('[data-pcopy]');
+  if(cc){ pyqCopyCode(cc.closest('.pq').dataset.id, cc.dataset.pcopy === 'link'); return; }
   const stb = e.target.closest('[data-star]');
   if(stb){
     const id = stb.closest('.pq').dataset.id, k = +stb.dataset.star, P = pyqProg();
@@ -655,7 +659,7 @@ const PT_DEF = { reveal: 0, timer: 'off', per: 120 };
 const PT = { cfg: Object.assign({}, PT_DEF, LS.get('stp_pyq_cfg', {}) || {}), run: false, lastT: 0, lastSave: 0, cur: null, rb: {}, timeUp: false };
 const ptOn = () => PT.cfg.timer !== 'off';
 const ptPage = () => { if(!PQ) return []; const f = PQ.f, s = f.page * f.per; return PQ.list.slice(s, s + f.per); };
-const ptBlk = n => PT.cfg.reveal === 'end' ? n : (Number(PT.cfg.reveal) || 0);
+const ptBlk = n => PQ && PQ.code ? 0 : PT.cfg.reveal === 'end' ? n : (Number(PT.cfg.reveal) || 0);
 const ptMs = id => ((pyqProg()._ms || {})[id]) || 0;
 const ptPend = id => (pyqProg()._pend || {})[id] || null;
 const ptPos = id => ptPage().findIndex(q => q.id === id);
@@ -896,3 +900,79 @@ document.addEventListener('visibilitychange', () => { PT.lastT = performance.now
 
 /* the account copy has just been loaded: forget what was read from this device before */
 document.addEventListener('cloud:loaded', () => { PYQ_PROG = null; PYQ_PROG_K = ''; PT.cfg = Object.assign({}, PT_DEF, LS.get('stp_pyq_cfg', {}) || {}); });
+
+/* =====================================================================
+   QUESTION CODES  (PR001, APR001 … — database: backend/pyq_codes.sql)
+   Every PYQ shows its code: tap = copy, 🔗 = copy a link that opens this question.
+   The "Question code" box (folder pages and the PYQ page) opens a question from its code.
+   ===================================================================== */
+const PYQ_CODES = {}, PYQ_CODES_P = {};                    // bank → {question id: code}
+async function pyqLoadCodes(exam){
+  if(!PYQ_CODES[exam] && SB){
+    if(!PYQ_CODES_P[exam]) PYQ_CODES_P[exam] = (async () => {
+      try{ const r = await SB.rpc('pyq_codes_of', { p_bank: exam }); if(!r.error && r.data && Object.keys(r.data).length) PYQ_CODES[exam] = r.data; }catch(e){}
+      delete PYQ_CODES_P[exam];
+    })();
+    await PYQ_CODES_P[exam];
+  }
+  if(PQ && PQ.exam === exam) pyqPaintCodes();
+}
+const pyqCodeOf = id => (PQ && (PYQ_CODES[PQ.exam] || {})[id]) || '';
+function pyqCodeInner(id){
+  const c = pyqCodeOf(id);
+  return c ? `<button type="button" class="pq-code" data-pcopy="code" title="Question code — tap to copy" aria-label="Copy question code ${esc(c)}">${esc(c)}</button><button type="button" class="pq-link" data-pcopy="link" title="Copy a link to this question" aria-label="Copy a link to question ${esc(c)}">🔗</button>` : '';
+}
+const pyqCodeChip = id => `<span class="pq-codes">${pyqCodeInner(id)}</span>`;
+function pyqPaintCodes(){ document.querySelectorAll('#pyqList .pq').forEach(el => { const b = el.querySelector('.pq-codes'); if(b && !b.firstChild) b.innerHTML = pyqCodeInner(el.dataset.id); }); }
+async function pyqCopyCode(id, link){
+  const c = pyqCodeOf(id); if(!c) return;
+  const t = link ? location.origin + location.pathname + '?q=' + c : c;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(t); ok = true; }
+  catch(e){ const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try{ ok = document.execCommand('copy'); }catch(x){} a.remove(); }
+  toast(ok ? (link ? `Link of question ${c} copied` : `Code ${c} copied`) : t, 2500);
+}
+function renderCodeHead(){
+  const q = PQ.list[0], U = PYQ_UNITS[PQ.exam + ':' + q._u] || {};
+  $('pyqHead').innerHTML = `<div class="ph-row"><div><span class="paper-tag">${esc(pyqLabel(PQ.exam).toUpperCase())}</span>
+      <h1>Question ${esc(PQ.code)}</h1><div class="ph-sub">${esc(U.title || '')}</div></div>
+    <div class="ph-ctl"><button type="button" class="btn small light" data-codeall="1">Show all PYQs</button></div></div>`;
+}
+$('pyqHead').addEventListener('click', e => { if(PQ && e.target.closest('[data-codeall]')) openPyq(PQ.exam, 'all'); });
+async function openPyqCode(text){
+  const code = pyqNormCode(text);
+  if(!code){ toast('Please type a question code, e.g. PR045 (JEE Main) or APR012 (JEE Advanced).', 4500); return false; }
+  busy(true, 'Opening ' + code + '…');
+  try{
+    const r = await SB.from('pyq_codes').select('bank,qid,unit').eq('code', code).maybeSingle();
+    if(r.error) throw new Error(r.error.message);
+    if(!r.data){ busy(false); toast(`No question has the code ${code}. Please check it once.`, 4500); return false; }
+    const { bank, qid, unit } = r.data, idx = await pyqIndex(bank);
+    if(!idx) throw new Error('no index');
+    const find = async ids => { await pyqLoadUnits(bank, ids); for(const id of ids){ const q = PYQ_UNITS[bank + ':' + id].questions.find(x => x.id === qid); if(q) return q; } return null; };
+    const q = (idx.units.some(u => u.id === unit) && await find([unit])) || await find(idx.units.map(u => u.id));
+    if(!q){ busy(false); toast(`Question ${code} is not in the bank any more.`, 4500); return false; }
+    const f = Object.assign(PF_DEF(), LS.get(pfKey(bank, 'all'), {}) || {}, { page: 0 });
+    f.units = f.units.filter(id => idx.units.some(u => u.id === id));
+    PYQ_CODES[bank] || pyqLoadCodes(bank);
+    PQ = { exam: bank, mode: 'all', idx, f, list: [q], code };
+    PT.cur = null;
+    $('pyqTopT').textContent = pyqLabel(bank) + ' · ' + code;
+    renderPyqSide(); paintSideCounts(); renderPyqHead(); renderPyqList(); ptPaintStatus();
+    busy(false); show('pyq'); document.documentElement.style.setProperty('--pqTop', document.querySelector('#pyq .topbar').offsetHeight + 'px');
+    return true;
+  }catch(err){ busy(false); toast('Could not open the question. Please check your internet and try again.', 4500); return false; }
+}
+document.addEventListener('submit', async e => {
+  const fm = e.target.closest('.code-form'); if(!fm) return;
+  e.preventDefault(); const i = fm.querySelector('input');
+  if(await openPyqCode(i.value)){ i.value = ''; i.blur(); } else i.select();
+});
+/* a shared link …/?q=PR045 : opened after login */
+let PYQ_LINK = pyqNormCode(new URLSearchParams(location.search).get('q'));
+function pyqOpenLink(){
+  if(!PYQ_LINK) return;
+  const c = PYQ_LINK; PYQ_LINK = '';
+  history.replaceState(history.state, '', location.pathname);
+  openPyqCode(c);
+}

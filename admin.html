@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin — Satyansh Sir's Test Papers</title>
-<link rel="stylesheet" href="assets/app.css?v=26120421">
-<link rel="stylesheet" href="assets/dark.css?v=26120421">
+<link rel="stylesheet" href="assets/app.css?v=26121601">
+<link rel="stylesheet" href="assets/dark.css?v=26121601">
 <meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111804"></script>
 <script src="config.js?v=26120402"></script>
+<script src="assets/pyq-codes.js?v=26121601"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script>
@@ -313,23 +314,25 @@ async function loadPapers(){
 /* ---------- IIT JEE PYQ bank (Supabase table pyq_files, login only) ---------- */
 const PYQ_BANKS=[['main','Mathematics · JEE Main'],['adv','Mathematics · JEE Advanced'],['phy-main','Physics · JEE Main'],['phy-adv','Physics · JEE Advanced'],['chem-main','Chemistry · JEE Main'],['chem-adv','Chemistry · JEE Advanced']];
 const PYQ_PART=700000;          // characters per stored piece (big files are split)
-let PYQ_ST=null;
+let PYQ_ST=null, PYQ_CN=null;   // PYQ_CN: codes given per bank (false = pyq_codes.sql not run yet)
 function pyqPanelHTML(){
   const st=PYQ_ST, row=b=>{ const x=(st||[]).find(r=>r.bank===b[0]);
-    return `<tr><td class="l"><b>${esc(b[1])}</b></td><td>${st===null?'…':x?`${x.files} files · ${(x.bytes/1048576).toFixed(1)} MB`:'<span class="st-err">not uploaded</span>'}</td>
+    return `<tr><td class="l"><b>${esc(b[1])}</b></td><td>${st===null?'…':x?`${x.files} files · ${(x.bytes/1048576).toFixed(1)} MB`:'<span class="st-err">not uploaded</span>'}</td><td>${PYQ_CN?(PYQ_CN[b[0]]||0).toLocaleString('en-IN'):'–'}</td>
       <td style="white-space:nowrap"><label class="btn xs">⬆ Upload files<input type="file" accept=".json,application/json" multiple hidden data-pyqup="${b[0]}"></label>
+      ${x&&PYQ_CN?` <button type="button" class="btn xs" data-pyqcodes="${b[0]}">🔢 Make codes</button>`:''}
       ${x?` <button type="button" class="btn xs light" data-pyqdel="${b[0]}">🗑</button>`:''}</td></tr>`; };
   return `<div class="fx-sub" style="margin-top:22px">🎯 IIT JEE PYQs — question bank (students can open it only after login)</div>
     <p class="hint" style="margin:0 0 8px">Choose <b>all</b> files of one bank together: <code>index.json</code> and every <code>NN_&lt;topic&gt;.json</code>. Uploading again replaces the old files of that bank.</p>
     <div id="pyqMsg">${st===false?'<div class="msg-box err">The PYQ table is not set up yet: run <b>backend/pyq_bank.sql</b> in Supabase → SQL Editor, then reload this page.</div>':''}</div>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="l">Bank</th><th>Stored</th><th>Actions</th></tr></thead><tbody>${PYQ_BANKS.map(row).join('')}</tbody></table></div>`;
+    ${PYQ_CN===false?'<div class="msg-box err">Question codes are not set up yet: run <b>backend/pyq_codes.sql</b> in Supabase → SQL Editor, then reload this page.</div>':''}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th class="l">Bank</th><th>Stored</th><th>Codes</th><th>Actions</th></tr></thead><tbody>${PYQ_BANKS.map(row).join('')}</tbody></table></div>`;
 }
 async function pyqPanelLoad(){
   if(!SB){ return; }
-  const r=await SB.rpc('pyq_admin_status');
-  const nx = r.error ? false : (r.data||[]);
-  if(JSON.stringify(nx)===JSON.stringify(PYQ_ST)) return;
-  PYQ_ST=nx; if(!AV.cat) renderFx();
+  const [r,c]=await Promise.all([SB.rpc('pyq_admin_status'), SB.rpc('pyq_codes_status')]);
+  const nx = r.error ? false : (r.data||[]), nc = c.error ? false : (c.data||{});
+  if(JSON.stringify([nx,nc])===JSON.stringify([PYQ_ST,PYQ_CN])) return;
+  PYQ_ST=nx; PYQ_CN=nc; if(!AV.cat) renderFx();
 }
 const pyqMsg=(t,bad)=>{ const el=$('pyqMsg'); if(el) el.innerHTML=t?`<div class="msg-box ${bad?'err':'ok'}">${t}</div>`:''; };
 /* save one bank: files = [{name, text}] — index.json must be among them */
@@ -350,9 +353,34 @@ async function pyqSaveBank(bank, files){
   }
   return list.length;
 }
+/* question codes: every question of the bank without a code gets the next number of its chapter */
+async function pyqStored(bank, file){
+  const r=await SB.from('pyq_files').select('part,data').eq('bank',bank).eq('file',file).order('part');
+  if(r.error) throw new Error(r.error.message); if(!r.data.length) throw new Error(file+' is not stored');
+  return JSON.parse(r.data.map(x=>x.data).join(''));
+}
+async function pyqMakeCodes(bank){
+  const I=await pyqStored(bank,'index.json'), L=PYQ_CODE_LETTERS[bank]||{};
+  const miss=I.units.filter(u=>!L[u.title]).map(u=>u.title);
+  if(miss.length) throw new Error('Chapter letters are not decided yet for: '+miss.join(' · ')+'. Send this list to Claude to add them.');
+  let n=0, k=0;
+  for(const u of I.units){
+    const d=await pyqStored(bank,u.file);
+    const r=await SB.rpc('pyq_codes_make',{p_bank:bank,p_unit:String(u.id),p_prefix:L[u.title],p_ids:d.questions.map(q=>q.id)});
+    if(r.error) throw new Error(u.title+': '+r.error.message);
+    n+=r.data||0; pyqMsg(`Making codes… ${++k} of ${I.units.length} chapters`);
+  }
+  return n;
+}
+document.addEventListener('click',async e=>{ const b=e.target.closest('[data-pyqcodes]'); if(!b||b.disabled) return;
+  b.disabled=true; const bank=b.dataset.pyqcodes;
+  try{ const n=await pyqMakeCodes(bank); await pyqPanelLoad(); pyqMsg(n?`✓ ${esc(bank)}: ${n} question codes made.`:`✓ ${esc(bank)}: every question already has a code.`); }
+  catch(err){ await pyqPanelLoad(); pyqMsg('✕ '+esc(err.message),true); }
+  b.disabled=false; });
 async function pyqRun(bank, getFiles){
   try{ pyqMsg('Reading files…'); const files=await getFiles(); const n=await pyqSaveBank(bank, files);
-    PYQ_ST=null; await pyqPanelLoad(); pyqMsg(`✓ ${esc(bank)}: ${n} files saved. Students see them after login.`); }
+    let cd=''; if(PYQ_CN && PYQ_CODE_LETTERS[bank]){ try{ const k=await pyqMakeCodes(bank); if(k) cd=` ${k} new question codes made.`; }catch(e){ cd=' Codes not made: '+esc(e.message); } }
+    PYQ_ST=null; await pyqPanelLoad(); pyqMsg(`✓ ${esc(bank)}: ${n} files saved. Students see them after login.${cd}`); }
   catch(e){ pyqMsg('✕ '+esc(e.message), true); }
 }
 document.addEventListener('change',e=>{ const t=e.target.closest('[data-pyqup]'); if(!t||!t.files.length) return;

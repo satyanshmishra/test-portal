@@ -26,7 +26,11 @@ window.APP_CONFIG = {
     { id: "full",   title: "Full Syllabus Papers",   desc: "Tests on the complete syllabus",             icon: "📚" },
     { id: "main3h", title: "JEE Main 3-Hour Papers", desc: "Full-length papers in the JEE Main pattern", icon: "⏱️" },
     { id: "sheet",  title: "Practice Sheets",        desc: "Tap an option, check instantly, see solutions", icon: "📝", practice: true },
-    { id: "pyq",    title: "IIT JEE PYQs Practice",  desc: "Year-wise, topic-wise and sub-topic-wise previous year questions", icon: "🎯", pyq: true }
+    { id: "pyq",    title: "IIT JEE PYQs Practice",  desc: "Year-wise, topic-wise and sub-topic-wise previous year questions", icon: "🎯", pyq: true },
+    /* BITSAT folder on the home screen (exam: "BITSAT" keeps these papers out of the JEE subject folders).
+       Its PYQs are the banks bitsat-phy / -chem / -math / -eng / -lr (assets/pyq.js). */
+    { id: "bitsat-prev",   title: "Previous Year Question Papers", desc: "Full-length BITSAT papers, year by year", icon: "📄", exam: "BITSAT" },
+    { id: "bitsat-sample", title: "Sample Papers",                 desc: "Full-length sample papers in the BITSAT pattern", icon: "📝", exam: "BITSAT" }
   ],
 
   /* Subjects. Every folder can hold papers of any subject (or all three in one paper).

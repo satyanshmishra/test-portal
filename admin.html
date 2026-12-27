@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="assets/dark.css?v=26121601">
 <meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111804"></script>
-<script src="config.js?v=26120402"></script>
-<script src="assets/pyq-codes.js?v=26121601"></script>
+<script src="config.js?v=26122801"></script>
+<script src="assets/pyq-codes.js?v=26122801"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script>
@@ -312,7 +312,8 @@ async function loadPapers(){
 }
 
 /* ---------- IIT JEE PYQ bank (Supabase table pyq_files, login only) ---------- */
-const PYQ_BANKS=[['main','Mathematics · JEE Main'],['adv','Mathematics · JEE Advanced'],['phy-main','Physics · JEE Main'],['phy-adv','Physics · JEE Advanced'],['chem-main','Chemistry · JEE Main'],['chem-adv','Chemistry · JEE Advanced']];
+const PYQ_BANKS=[['main','Mathematics · JEE Main'],['adv','Mathematics · JEE Advanced'],['phy-main','Physics · JEE Main'],['phy-adv','Physics · JEE Advanced'],['chem-main','Chemistry · JEE Main'],['chem-adv','Chemistry · JEE Advanced'],
+  ['bitsat-phy','BITSAT · Physics'],['bitsat-chem','BITSAT · Chemistry'],['bitsat-math','BITSAT · Mathematics'],['bitsat-eng','BITSAT · English Proficiency'],['bitsat-lr','BITSAT · Logical Reasoning']];
 const PYQ_PART=700000;          // characters per stored piece (big files are split)
 let PYQ_ST=null, PYQ_CN=null;   // PYQ_CN: codes given per bank (false = pyq_codes.sql not run yet)
 function pyqPanelHTML(){

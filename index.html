@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#14306b">
 <script src="assets/theme.js?v=26111904"></script>
 <script src="assets/cloud.js?v=26111904"></script>
-<script src="config.js?v=26120402"></script>
-<script src="assets/pyq-codes.js?v=26121601"></script>
+<script src="config.js?v=26122801"></script>
+<script src="assets/pyq-codes.js?v=26122801"></script>
 <script src="assets/supabase.js"></script>
 <script src="assets/backend.js?v=26112302"></script>
 <script>
@@ -768,6 +768,8 @@ const subjectOf = p => subjectsOf(p)[0];
 /* every paper is shown: any folder can hold Maths, Physics, Chemistry or all three together */
 const paperVisible = () => true;
 const folderOf = id => FOLDERS.find(f=>f.id===id);
+/* 'BITSAT' for the BITSAT folders, '' for the JEE ones */
+const examOf = cat => (folderOf(cat)||{}).exam || '';
 function papersIn(cat, subject){
   return PAPERS.filter(p=>paperVisible(p) && (p.category||'topic')===cat && (!subject || subjectsOf(p).includes(subject)));
 }
@@ -818,7 +820,7 @@ const SUPER_FOLDERS = (CFG.SUPER_FOLDERS && CFG.SUPER_FOLDERS.length) ? CFG.SUPE
 const natCmp = (a,b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:'base'});
 /* subject folder on the home screen: papers + sheets of that subject and its PYQ count */
 function subjCard(x){
-  const S=x.name, list=PAPERS.filter(p=>paperVisible(p) && subjectsOf(p).includes(S));
+  const S=x.name, list=PAPERS.filter(p=>paperVisible(p) && !examOf(p.category) && subjectsOf(p).includes(S));
   const nP=list.filter(p=>!folderOf(p.category||'topic')||!folderOf(p.category||'topic').practice).length, nS=list.length-nP;
   const nQ=pyqSubjTotal(S);
   const parts=[]; if(nQ) parts.push(nQ.toLocaleString('en-IN')+' PYQs'); if(nP) parts.push(nP+' paper'+(nP>1?'s':'')); if(nS) parts.push(nS+' sheet'+(nS>1?'s':''));
@@ -829,9 +831,39 @@ function subjCard(x){
     <span class="f-arr" aria-hidden="true">›</span>
   </button>`;
 }
+/* BITSAT: home card → PYQs / Previous Year Question Papers / Sample Papers → PYQs: one folder per subject */
+function bitsatCard(){
+  const nQ=pyqSubjTotal('BITSAT'), nP=PAPERS.filter(p=>paperVisible(p) && examOf(p.category)==='BITSAT').length;
+  const parts=[]; if(nQ) parts.push(nQ.toLocaleString('en-IN')+' PYQs'); if(nP) parts.push(nP+' paper'+(nP>1?'s':''));
+  const txt=parts.length?parts.join(' · '):(nQ===null?'Loading…':'Coming soon');
+  return `<button type="button" class="card folder-card subj-card" data-go='${esc(JSON.stringify({level:'bitsat'}))}'>
+    <span class="f-ico">${FOLDER_SVG}<span class="subj-emo">🏛️</span></span>
+    <span class="f-body"><b>BITSAT</b><span class="f-count">${esc(txt)}</span></span>
+    <span class="f-arr" aria-hidden="true">›</span>
+  </button>`;
+}
+function renderBitsat(){
+  const home={label:'All Subjects',view:{level:'home'}}, grid=$('paperGrid');
+  if(VIEW.level==='bitsat'){
+    crumbs([home,{label:'BITSAT'}]); $('listTitle').textContent='BITSAT';
+    $('listSub').textContent='Topic-wise PYQs, previous year papers and sample papers in the BITSAT pattern: 3 hours, +3 for a correct answer, −1 for a wrong one.';
+    const nQ=pyqSubjTotal('BITSAT');
+    grid.innerHTML = folderCard('📁','PYQs','Practise by subject, topic, sub-topic and year', nQ||0, 0, {level:'bitsat-pyq'}, nQ===null?'Loading…':'Coming soon','question').replace(/(\d+) questions?/,'$1 questions')
+      + FOLDERS.filter(f=>f.exam==='BITSAT' && !f.hidden).map(f=>{ const l=papersIn(f.id);
+          return folderCard(f.icon||'📁', f.title, f.desc||'', l.length, doneCount(l), {level:'folder',cat:f.id}); }).join('');
+    return;
+  }
+  crumbs([home,{label:'BITSAT',view:{level:'bitsat'}},{label:'PYQs'}]); $('listTitle').textContent='BITSAT PYQs';
+  $('listSub').textContent='Open a subject, then choose topics, sub-topics and years from the menu on the left.';
+  const B=pyqBanks('BITSAT'); pyqWant(B);
+  grid.innerHTML=B.map(x=>{ const idx=PYQ_IDX[x.id];
+    if(!idx) return folderCard(x.icon,x.title,x.desc,0,0,{}, x.id in PYQ_IDX?'Coming soon':'Loading…').replace(/ data-go='[^']*'/,' disabled');
+    return folderCard(x.icon,x.title,x.desc,idx.total,pyqSolvedOf(idx),{},'','question').replace(/data-go=/,`data-pyq='${esc(JSON.stringify({exam:x.id,mode:'all'}))}' data-x=`)
+      .replace(/(\d+) questions?/,'$1 PYQs').replace(/ · (\d+) done/,' · $1 solved'); }).join('');
+}
 function renderPapers(){
   const grid=$('paperGrid');
-  grid.classList.toggle('folder-grid', VIEW.level==='home' || VIEW.level==='subject');
+  grid.classList.toggle('folder-grid', ['home','subject','bitsat','bitsat-pyq'].includes(VIEW.level));
   $('homeHero').hidden = VIEW.level!=='home';
   $('codeBar').hidden = !['home','subject','pyq'].includes(VIEW.level);
   $('subjChips').innerHTML='';
@@ -843,7 +875,7 @@ function renderPapers(){
     $('hhSub').textContent = Object.keys(ATTEMPTS).length
       ? `${Object.keys(ATTEMPTS).length} test${Object.keys(ATTEMPTS).length>1?'s':''} attempted${last&&last.maxMarks?` · Last score ${last.score} / ${last.maxMarks}`:''}`
       : 'Pick a subject below and start practising.';
-    grid.innerHTML = SUBJECTS.filter(x=>x.show!==false).map(subjCard).join('')
+    grid.innerHTML = SUBJECTS.filter(x=>x.show!==false).map(subjCard).join('') + bitsatCard()
       + folderCard('📊','My Results','Your scores, reports and solutions', nRes, 0, {level:'results'}, 'No tests given yet')
       .replace(`${nRes} paper${nRes>1?'s':''}`, `${nRes} test${nRes>1?'s':''} given`);
     return;
@@ -854,7 +886,7 @@ function renderPapers(){
     $('listTitle').textContent=S;
     $('listSub').textContent='PYQs, tests and practice sheets of '+S+'.';
     const pyqF = FOLDERS.find(f=>f.pyq && !f.hidden);
-    grid.innerHTML = (pyqF ? pyqHeroCard(pyqF, S) : '') + FOLDERS.filter(f=>!f.hidden && !f.pyq).map(f=>{
+    grid.innerHTML = (pyqF ? pyqHeroCard(pyqF, S) : '') + FOLDERS.filter(f=>!f.hidden && !f.pyq && !f.exam).map(f=>{
       const list=papersIn(f.id, S), go={level:'folder', cat:f.id, subj:S};
       return f.practice
         ? folderCard(f.icon||'📝', f.title, f.desc||'', list.length, sheetsDone(list), go, '', 'sheet')
@@ -864,12 +896,13 @@ function renderPapers(){
   }
   if(VIEW.level==='results') return renderResults();
   if(VIEW.level==='pyq') return renderPyqFolders();
+  if(VIEW.level==='bitsat' || VIEW.level==='bitsat-pyq') return renderBitsat();
   const f=folderOf(VIEW.cat)||FOLDERS[0];
   // subject filter: only when this folder holds papers of 2+ subjects
   if(VIEW.subj) VIEW.subject=VIEW.subj;
   const inFolder=papersIn(f.id);
   const present=SUBJECTS.map(x=>x.name).filter(n=>inFolder.some(p=>subjectsOf(p).includes(n)));
-  if(present.length>1 && !VIEW.subj){
+  if(present.length>1 && !VIEW.subj && !f.exam){
     const chip=(lab,val)=>`<button type="button" class="schip${(VIEW.subject||'')===val?' on':''}" data-go='${esc(JSON.stringify(Object.assign({},VIEW,{subject:val||undefined})))}'>${esc(lab)}</button>`;
     $('subjChips').innerHTML = chip('All subjects','') + present.map(n=>chip(n,n)).join('');
   } else if(VIEW.subject && !VIEW.subj) VIEW.subject=undefined;
@@ -882,7 +915,8 @@ function renderPapers(){
   else if(SUP){ const sl=all.filter(inSup); all=all.filter(p=>!inSup(p));
     if(sl.length) supCard=folderCard(SUP.icon||'📂', SUP.name, SUP.desc||'', sl.length, doneCount(sl), Object.assign({sup:1}, base)); }
   const gbase = isSup ? Object.assign({sup:1}, base) : base;   // (base keeps the subject filter)
-  const trail=[{label:VIEW.subj?'All Subjects':'All Folders',view:{level:'home'}}];
+  const trail=[{label:VIEW.subj||f.exam?'All Subjects':'All Folders',view:{level:'home'}}];
+  if(f.exam==='BITSAT') trail.push({label:'BITSAT',view:{level:'bitsat'}});
   if(VIEW.subj) trail.push({label:VIEW.subj,view:{level:'subject',subj:VIEW.subj}});
   const lv=[{label:f.title,view:base}];
   if(isSup) lv.push({label:SUP.name,view:gbase});
@@ -2048,7 +2082,7 @@ window.addEventListener('hashchange',()=>{ if(/access_token=|error_description=/
   busy(false);
 })();
 </script>
-<script src="assets/pyq.js?v=26121601"></script>
+<script src="assets/pyq.js?v=26122801"></script>
 <script src="assets/group.js?v=26120421"></script>
 <script src="assets/nav.js?v=26120401"></script>
 </body>

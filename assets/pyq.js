@@ -15,7 +15,12 @@ const PYQ_EXAMS = [
   { id: 'phy-main',  subj: 'Physics',     kind: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
   { id: 'phy-adv',   subj: 'Physics',     kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' },
   { id: 'chem-main', subj: 'Chemistry',   kind: 'main', title: 'JEE Main',     icon: '📗', desc: 'AIEEE + JEE Main previous year questions' },
-  { id: 'chem-adv',  subj: 'Chemistry',   kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' }
+  { id: 'chem-adv',  subj: 'Chemistry',   kind: 'adv',  title: 'JEE Advanced', icon: '📕', desc: 'IIT-JEE + JEE Advanced previous year questions' },
+  { id: 'bitsat-phy',  subj: 'BITSAT', kind: 'bitsat', title: 'Physics',             icon: '📁', desc: 'BITSAT Physics previous year questions' },
+  { id: 'bitsat-chem', subj: 'BITSAT', kind: 'bitsat', title: 'Chemistry',           icon: '📁', desc: 'BITSAT Chemistry previous year questions' },
+  { id: 'bitsat-math', subj: 'BITSAT', kind: 'bitsat', title: 'Mathematics',         icon: '📁', desc: 'BITSAT Mathematics previous year questions' },
+  { id: 'bitsat-eng',  subj: 'BITSAT', kind: 'bitsat', title: 'English Proficiency', icon: '📁', desc: 'BITSAT English previous year questions' },
+  { id: 'bitsat-lr',   subj: 'BITSAT', kind: 'bitsat', title: 'Logical Reasoning',   icon: '📁', desc: 'BITSAT Logical Reasoning previous year questions' }
 ];
 const pyqSubj = () => (VIEW && VIEW.subj) || 'Mathematics';
 const pyqBanks = subj => PYQ_EXAMS.filter(x => x.subj === (subj || pyqSubj()));
@@ -78,7 +83,7 @@ const pyqSolvedOf = idx => { const P = pyqProg(); let n = 0; for(const k in P) i
 /* ---------- folder cards (inside the normal folder screen) ---------- */
 function pyqWant(list){
   if(list.every(x => x.id in PYQ_IDX)) return;
-  Promise.all(list.map(x => pyqIndex(x.id))).then(() => { if(['home', 'subject'].indexOf(VIEW.level) >= 0 && $('papers').classList.contains('active')) renderPapers(); });
+  Promise.all(list.map(x => pyqIndex(x.id))).then(() => { if(['home', 'subject', 'bitsat', 'bitsat-pyq'].indexOf(VIEW.level) >= 0 && $('papers').classList.contains('active')) renderPapers(); });
 }
 /* PYQ count of one subject (for the subject folder cards); null while loading */
 function pyqSubjTotal(subj){
@@ -379,7 +384,7 @@ $('pyqSide').addEventListener('click', e => {
 function pyqDrawer(open){ $('pyqSide').classList.toggle('open', open); $('pyqScrim').classList.toggle('open', open); document.body.classList.toggle('noscroll', open); }
 $('pyqFilterBtn').addEventListener('click', () => pyqDrawer(!$('pyqSide').classList.contains('open')));
 $('pyqScrim').addEventListener('click', () => pyqDrawer(false));
-$('pyqBack').addEventListener('click', () => { pyqDrawer(false); go({ level: 'pyq', subj: PQ ? (PYQ_EXAMS.find(x => x.id === PQ.exam) || {}).subj : undefined, exam: PQ ? PQ.exam : undefined }); });
+$('pyqBack').addEventListener('click', () => { pyqDrawer(false); if(PQ && /^bitsat-/.test(PQ.exam)) return go({ level: 'bitsat-pyq' }); go({ level: 'pyq', subj: PQ ? (PYQ_EXAMS.find(x => x.id === PQ.exam) || {}).subj : undefined, exam: PQ ? PQ.exam : undefined }); });
 
 /* ---------- head: counts, chosen filters, sort ---------- */
 function chipsHTML(){

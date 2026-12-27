@@ -110,7 +110,7 @@ language sql immutable as $$ select coalesce(cat, '') = 'sheet' and coalesce(exa
 
 create or replace function public.tp_clean_cat(c text, dur numeric) returns text
 language sql immutable as $$
-  select case when lower(trim(coalesce(c, ''))) in ('topic', 'full', 'main3h', 'sheet') then lower(trim(c))
+  select case when lower(trim(coalesce(c, ''))) in ('topic', 'full', 'main3h', 'sheet', 'bitsat-prev', 'bitsat-sample') then lower(trim(c))
               when coalesce(dur, 0) >= 180 then 'main3h' else 'topic' end
 $$;
 
@@ -456,7 +456,7 @@ create or replace function public.tp_admin_set(p_id text, p_patch jsonb) returns
 language plpgsql security definer set search_path = public as $$
 begin
   perform tp_admin_check();
-  if p_patch ? 'category' and lower(p_patch->>'category') not in ('topic', 'full', 'main3h', 'sheet') then
+  if p_patch ? 'category' and lower(p_patch->>'category') not in ('topic', 'full', 'main3h', 'sheet', 'bitsat-prev', 'bitsat-sample') then
     raise exception 'Unknown folder';
   end if;
   update tp_papers set
